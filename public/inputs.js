@@ -18,7 +18,7 @@ function draw(){
  if(!pairs.length){const li=document.createElement('li');li.textContent='No readings yet.';$('contacts').append(li);}
  const g=state.guideView;$('guide-status').textContent=g?`${g.direction} · ${g.index}/${g.total} · ${g.phase}\n${g.nextAction?.label??'Path complete'}\n${g.detail}${g.waitingForReading?' Awaiting a fresh stable reading.':''}`:'Record an initial separate state, then touch and release to capture a contact path.';
  $('guide-cue').disabled=!g||state.ai.status==='running';for(const id of ['guide-refold','guide-unfold'])$(id).disabled=playing;
- const busy=state.ai.status==='running';$('ask').disabled=busy||!pairs.some(p=>p.contact);
+ const busy=state.ai.status==='running';$('ask').disabled=busy||!state.activeSensorContacts?.length;
  if(busy)$('ai').textContent='AI is reading the confirmed contacts…';else if(state.ai.error)$('ai').textContent=state.ai.error;else if(state.results.length){const r=state.results.at(-1);$('ai').textContent=((r.stale||r.snapshot.revision!==state.revision)?'Earlier contact state\n\n':'')+r.output.summary+'\n\n'+r.output.question;}
  for(const id of ['contact','separate','cycle','new-sensor','new-recording'])$(id).disabled=playing;
  $('replay').disabled=playing||!rows.length;$('stop').disabled=!playing;

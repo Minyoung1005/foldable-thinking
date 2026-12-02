@@ -65,7 +65,7 @@ test('sensor API authenticates, persists raw evidence, rejects an invalid batch 
   const samples=[0,50,100].map((atMs,i)=>({sampleId:'sample-'+i,wireIds:['A','B'],value:750,atMs}));
   assert.equal((await f.req(route+'/sensor/samples',{samples:[samples[0],{...samples[1],wireIds:['A','X']}]},headers)).status,400);
   assert.equal((await f.req(route)).data.sensor.sampleCount,0);
-  const accepted=await f.req(route+'/sensor/samples',{samples},headers);assert.equal(accepted.status,200);assert.equal(accepted.data.receipt.transitions.length,1);assert.equal(accepted.data.record.sensor.samples,undefined);assert.equal(accepted.data.record.original.fragments.length,12);
+  const accepted=await f.req(route+'/sensor/samples',{samples},headers);assert.equal(accepted.status,200);assert.equal(accepted.data.receipt.transitions.length,1);assert.equal(accepted.data.record.sensor.samples,undefined);assert.deepEqual(accepted.data.record.activeSensorContacts[0].panels.map(p=>p.panelId),['F2','F3']);assert.equal(accepted.data.record.original.fragments.length,12);
   assert.equal((await f.req(route+'/sensor/samples',{samples},headers)).data.receipt.duplicates,3);
   const exported=(await f.req(route+'/export')).data;assert.equal(exported.sensor.samples.length,3);assert.equal(exported.sensor.config.source,'synthetic');assert.equal(exported.eventToken,undefined);
   assert.equal((await f.req(route+'/sensor/config',config,headers)).status,400);
@@ -93,5 +93,20 @@ test('guide endpoint is authenticated and atomic; records persist setup, recover
   assert.deepEqual(exported.guidanceRecording,original);assert.equal(exported.guidance.index,1);
   assert.equal(exported.guidance.attempts.filter(a=>a.accepted).length,1);
   assert.equal((await f.req(route+'/results/'+ai.data.id+'/review',{review:'accepted'})).status,409);
+ }finally{await f.close();}
+});
+
+test('final-mode API creates separate papers, authenticates input and rejects mismatched presets atomically',async()=>{
+ let calls=0;const f=await fixture({runStructured:async()=>{calls++;return good();}});try{
+  assert.equal((await f.req('/records',{finalDemo:{preset:'bad',notes:'example'}})).status,400);
+  const a=(await f.req('/records',{finalDemo:{preset:'abstraction',notes:'example'}})).data;
+  const b=(await f.req('/records',{finalDemo:{preset:'creativity',notes:'example'}})).data;
+  assert.notEqual(a.id,b.id);const route='/records/'+a.id,headers={'X-Fold-Token':a.eventToken};
+  assert.equal((await f.req(route+'/final-input',{action:'focus'})).status,403);
+  assert.equal((await f.req(route+'/final-input',{action:'bookmark-hinge'},headers)).status,400);
+  assert.equal((await f.req(route)).data.events.length,0);
+  const result=await f.req(route+'/final-input',{action:'focus'},headers);assert.equal(result.status,200);assert.deepEqual(result.data.foldedIds,['F2','F4','F8']);assert.equal(calls,0);
+  assert.deepEqual((await f.req('/records/'+b.id)).data.foldedIds,[]);
+  const exported=(await f.req(route+'/export')).data;assert.equal(exported.finalDemo.history[0].source,'synthetic-final-preset');assert.equal(exported.eventToken,undefined);
  }finally{await f.close();}
 });

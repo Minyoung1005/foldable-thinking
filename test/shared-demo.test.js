@@ -49,3 +49,12 @@ test('AI quota is applied at the provider boundary and record creation is bounde
   assert.equal(updated.ai.status,'error');assert.match(updated.ai.error,/limit/);assert.equal(f.calls,1);
  }finally{await f.close();}
 });
+
+test('final preset routes inherit visitor isolation and record limits',async()=>{
+ const f=await fixture({maxRecords:1});try{
+  const a=await f.req('/'),b=await f.req('/');const paper=(await f.req('/api/studio/records',{finalDemo:{preset:'creativity',notes:'example'}},a.cookie)).data;
+  assert.equal((await f.req('/api/studio/records',{finalDemo:{preset:'abstraction',notes:'blank'}},a.cookie)).status,429);
+  assert.equal((await f.req('/api/studio/records/'+paper.id+'/final-input',{action:'bookmark-hinge'},b.cookie)).status,404);
+  assert.equal((await f.req('/api/studio/records',undefined,b.cookie)).data.length,0);assert.equal(f.calls,0);
+ }finally{await f.close();}
+});

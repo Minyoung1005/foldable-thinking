@@ -1,3 +1,4 @@
+import {finalPresets,finalPreset} from './final-presets.js';
 import {watchRecord} from './record-sync.js';
 import {sourceFor} from './source-artwork.js';
 import {loadSourceTextures} from './source-textures.js';
@@ -79,11 +80,11 @@ async function openRecord(id){
  stream=watchRecord(base(),{getState:()=>state,onRecord:s=>{if(generation===recordGeneration)setState(s);},onConnection:ready=>{if(generation!==recordGeneration)return;transportReady=ready;renderActors();}});
 }
 function render(){
- if(!state)return;$('read-source').hidden=!hasSourceInk(state.paper?.template);scene.update(state,selected,chosen);$('record-name').textContent=state.title;
+ if(!state)return;const highlights=new Set(chosen);if(tool!=='connect')for(const contact of state.activeSensorContacts??[])for(const panel of contact.panels)highlights.add(panel.panelId);$('read-source').hidden=!hasSourceInk(state.paper?.template);scene.update(state,selected,highlights);$('record-name').textContent=state.title;
  const pattern=state.paper?.template??(state.fragments.length===4?'diagonal':'accordion');$('template-name').textContent=modelNames[pattern];
  $('question-button').textContent=state.question||'What are you thinking about?';$('question-button').title=state.question||'Add your open question';
  $('advanced').href='/advanced.html#'+state.id;$('input-link').href='/inputs.html#'+state.id;$('history-link').href='/advanced.html#'+state.id;
- $('panel-strip').innerHTML=state.fragments.map(f=>`<button data-panel="${f.id}" class="${f.id===selected?'active':''} ${chosen.has(f.id)?'chosen':''}" aria-label="Select panel ${f.id}" aria-pressed="${f.id===selected}">${f.id}${state.foldedIds.includes(f.id)?'<span class="folded-indicator"></span>':''}</button>`).join('');
+ $('panel-strip').innerHTML=state.fragments.map(f=>`<button data-panel="${f.id}" class="${f.id===selected?'active':''} ${highlights.has(f.id)?'chosen':''}" aria-label="Select panel ${f.id}" aria-pressed="${f.id===selected}">${f.id}${state.foldedIds.includes(f.id)?'<span class="folded-indicator"></span>':''}</button>`).join('');
  $('selected-label').textContent=selected;$('selection-bar').hidden=tool==='connect';$('connect-bar').hidden=tool!=='connect';$('connect-count').textContent=chosen.size?Array.from(chosen).join(' + '):'Choose two panels';$('join').disabled=chosen.size<2||!canEvent('contact');
  const a=state.angles[selected]??(state.foldedIds.includes(selected)?0:180);$('fold-angle').value=a;$('angle-value').textContent=a+'°';$('fold-angle').disabled=!canEvent('angle');$('fold-selected').textContent=a<90?'Unfold':'Fold';$('fold-selected').disabled=!canEvent(a<90?'unfold':'fold');$('fold-direction').disabled=!canEvent('angle');
  const fixed=scene.nodes.get(selected)?.fixed;$('fold-angle').disabled||=fixed;$('fold-selected').disabled||=fixed;$('fold-direction').disabled||=fixed;$('fold-direction').hidden=pattern==='fortune';
@@ -91,13 +92,13 @@ function render(){
  $('fold-direction').title=(state.directions?.[selected]??scene.nodes.get(selected).direction)===1?'Fold to the other side':'Fold toward the front';
  const hints={move:'Drag to rotate · Scroll to zoom',write:'Click a panel to leave a thought',pen:'Draw directly on the paper · Drag empty space to rotate',fold:'Click to fold · Drag up to close, down to open',connect:'Choose the panels you want to think about together'};
  $('context-hint').textContent=playbackActive()?(playbackPhase||'Drag empty space to look around'):state.mode==='study'?`Study ${state.stage} · ${hints[tool]}`:hints[tool];
- renderGuide();$('mode').value=state.mode;$('mode').disabled=state.mode==='study';$('toggle-ai').setAttribute('aria-pressed',state.autoAi);$('toggle-ai').disabled=state.mode==='study';$('auto-label').textContent=playbackActive()?'Guided':state.mode==='study'?'Study':state.autoAi?'Auto':'Paused';
+ renderFinalMode();renderGuide();$('mode').value=state.mode;$('mode').disabled=state.mode==='study';$('toggle-ai').setAttribute('aria-pressed',state.autoAi);$('toggle-ai').disabled=state.mode==='study';$('auto-label').textContent=playbackActive()?'Guided':state.mode==='study'?'Study':state.autoAi?'Auto':'Paused';
  $('unfold-all').disabled=!canEvent('unfold')||!state.fragments.some(f=>(state.angles[f.id]??180)<180);
  let matched=0;while(state.replaySequence[matched]&&state.replaySequence[matched]===state.recordedSequence[matched])matched++;
  $('sequence').innerHTML=state.recordedSequence.length?state.recordedSequence.map((id,i)=>`<span class="${state.mode==='replay'&&i<matched?'replayed':''}">${id}</span>`).join(''):'<small>Your first fold starts a path.</small>';
  if(state.mode==='replay'&&matched<state.replaySequence.length)$('sequence').innerHTML+='<span class="wrong">Different path</span>';
  const busy=state.ai.status==='running',hasWords=hasSourceInk(pattern)||state.fragments.some(f=>f.front||f.back)||Object.values(state.ink??{}).some(s=>Object.values(s).some(i=>i.strokes.length));
- $('ask-ai').disabled=busy||!provider?.connected||!hasWords||(state.mode==='combine'&&!state.groups.length&&!Object.values(state.sensor?.pairs??{}).some(p=>p.contact===true))||(state.mode==='study'&&state.stage!=='S6');$('next-question').disabled=busy||state.mode==='study'||!provider?.connected||!hasWords;
+ $('ask-ai').disabled=busy||!provider?.connected||!hasWords||(state.mode==='combine'&&!state.groups.length&&!state.activeSensorContacts?.length)||(state.mode==='study'&&state.stage!=='S6')||(state.finalDemo?.preset==='reexperience'&&!state.guideView);$('next-question').disabled=busy||state.mode==='study'||!provider?.connected||!hasWords;
  document.body.classList.toggle('ai-operating',busy);
  $('context-hint').classList.toggle('ai-message',busy||(playbackActive()&&['AI is reading this paper…','AI response ready','Read the live interpretation'].includes(playbackPhase)));
  if(busy)$('context-hint').textContent='AI · Reading this arrangement…';
@@ -141,6 +142,31 @@ document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{scene.penCol
 $('undo-ink').onclick=()=>{const id=selected,which=side;work(async()=>{if(!canWrite(id,which))return writeBlocked();const strokes=(state.ink?.[id]?.[which]?.strokes??[]).slice(0,-1);setState(await api(base()+'/ink','POST',{fragmentId:id,side:which,strokes,image:strokes.length?inkImage(strokes):'',revision:state.revision}));});};
 $('join').onclick=()=>{const ids=[...chosen];work(async()=>{if(state.mode!=='study'&&state.mode!=='combine')await patch({mode:'combine'});for(const id of ids){const which=chosenSides.get(id)??state.surfaces[id];if(state.surfaces[id]!==which)await emit({type:'surface',fragmentId:id,side:which});}await emit({type:'contact',fragmentIds:ids});toast('These thoughts are connected.');});};$('clear-selection').onclick=()=>{chosen.clear();chosenSides.clear();render();if(state.groups.length&&canEvent('separate'))work(()=>emit({type:'separate'}));};
 $('mode').onchange=e=>{const mode=e.target.value;work(async()=>{if(mode==='replay')await beginGuide('refold');else await patch({mode});if(mode==='combine')setTool('connect');else if(mode==='revisit'){setTool('move');toast('Unfold a panel, then write your present thought on its back.');}else if(mode==='replay'){setTool('fold');toast('Prepare the starting state, then follow one action at a time.');}});};
+function renderFinalMode(){
+ const preset=finalPreset(state.finalDemo?.preset),show=!!preset&&!playbackActive();$('final-panel').hidden=!show;
+ $('mode').closest('.mode-picker').hidden=!!preset;
+ if(!show)return;
+ $('final-mode-number').textContent='MODE '+preset.number;$('final-mode-title').textContent=preset.title;$('final-mode-purpose').textContent=preset.summary;$('final-mode-ai').textContent=preset.ai;
+ const written=state.fragments.some(f=>f.front||f.back)||Object.values(state.ink??{}).some(sides=>Object.values(sides).some(v=>v.strokes.length));
+ if(!written)$('final-mode-purpose').textContent='Write or draw a thought, then try the example inputs.';
+ $('final-contact-label').hidden=preset.id!=='creativity';$('final-contact-label').textContent=state.activeSensorContacts?.length?state.activeSensorContacts.map(c=>c.panels.map(p=>p.panelId+' '+p.side).join(' + ')+' · '+c.source).join(' / '):'No active contact';
+ $('final-provenance').textContent=`${state.finalDemo.geometry}. Input buttons are synthetic examples, not sensor measurements. Notes: ${state.finalDemo.notes}. AI is optional and uses the configured live provider.`;
+ const markup=preset.actions.map(a=>`<button data-final-input="${a.id}" title="${esc(a.hint)}" ${!written||(a.type==='record'&&(state.sequenceLocked||state.guidanceRecording?.actions.length))?'disabled':''}>${esc(a.label)}</button>`).join('');
+ if($('final-input-actions').innerHTML!==markup)$('final-input-actions').innerHTML=markup;
+}
+function finalIllustration(id){
+ const cells=Array.from({length:12},(_,i)=>`<rect x="${12+(i%4)*37}" y="${12+Math.floor(i/4)*29}" width="33" height="25" rx="3" fill="${id==='abstraction'&&[1,3,7].includes(i)?'#8a6ba1':'#e7dfe9'}" opacity="${id==='abstraction'&&[1,3,7].includes(i)?'.32':'.85'}"/>`).join('');
+ const route=id==='reexperience'?'<path d="M65 24H102V53" stroke="#78519a" stroke-width="3" fill="none"/><circle cx="65" cy="24" r="5" fill="#78519a"/><circle cx="102" cy="24" r="5" fill="#78519a"/><circle cx="102" cy="53" r="5" fill="#78519a"/>':id==='creativity'?'<path d="M65 24Q135 15 102 53" stroke="#78519a" stroke-width="3" fill="none"/><circle cx="65" cy="24" r="6" fill="#78519a"/><circle cx="102" cy="53" r="6" fill="#78519a"/>':'';
+ return `<svg class="final-diagram" viewBox="0 0 168 106" aria-hidden="true">${cells}${route}</svg>`;
+}
+$('final-mode-cards').innerHTML=finalPresets.map(p=>`<button class="final-mode-card" data-final-preset="${p.id}"><span class="final-number">${p.number}</span>${finalIllustration(p.id)}<strong>${esc(p.title)}</strong><span>${esc(p.summary)}</span><b>Open this mode →</b></button>`).join('');
+function showFinalModes(){if(playbackActive())stopPlayback();$('final-dialog').showModal();}
+$('final-modes').onclick=showFinalModes;$('change-final-mode').onclick=showFinalModes;
+$('final-mode-cards').onclick=e=>{const b=e.target.closest('[data-final-preset]');if(!b)return;const notes=document.querySelector('[name="final-notes"]:checked').value;work(async()=>{
+ const s=await api('/api/studio/records','POST',{finalDemo:{preset:b.dataset.finalPreset,notes}});
+ $('final-dialog').close();await openRecord(s.id);setTool(notes==='blank'?'write':'fold');toast('Unfolded 4×3 paper · provisional model. Input buttons are synthetic.');
+});};
+$('final-input-actions').onclick=e=>{const b=e.target.closest('[data-final-input]');if(!b)return;work(async()=>{setState(await api(base()+'/final-input','POST',{action:b.dataset.finalInput},{'X-Fold-Token':state.eventToken}));const guide=finalPreset(state.finalDemo.preset).actions.find(a=>a.id===b.dataset.finalInput)?.type==='guide';showHuman(guide?'Guide selected':'Example input',b.textContent);toast(guide?'Follow the next action yourself. Ask AI for an optional cue.':'Synthetic input applied. Ask AI when you are ready.');});};
 function renderGuide(){
  const g=state.guideView;$('guide-panel').hidden=!g||playbackActive();if(!g)return;
  $('guide-progress').textContent=`${g.index} / ${g.total}`;
@@ -278,7 +304,7 @@ async function start(){
  initScene();provider=await api('/api/status');$('provider').textContent=provider.connected?`AI connected · ${provider.model}`:'AI is not connected. Paper edits still save.';
  const rs=await api('/api/studio/records');let id=location.hash.slice(1);if(!rs.some(r=>r.id===id))id=null;if(!id){const saved=localStorage.getItem('foldable-thinking-start');if(rs.some(r=>r.id===saved)){const sheet=await api('/api/studio/records/'+saved);if(sheet.paper?.template==='eleanor'&&!sheet.original&&!sheet.events.length&&!sheet.fragments.some(f=>f.front||f.back)&&!Object.keys(sheet.ink??{}).length)id=saved;}if(!id){const s=await api('/api/studio/records','POST',{title:'Your next thought',template:'eleanor'});id=s.id;localStorage.setItem('foldable-thinking-start',id);}}await openRecord(id);setTool('move');$('save-state').textContent='Saved';
 }
-start().catch(e=>{toast(e.message,true);$('save-state').textContent='Connection issue';});
+start().then(()=>{if(new URLSearchParams(location.search).has('final'))showFinalModes();}).catch(e=>{toast(e.message,true);$('save-state').textContent='Connection issue';});
 
 let readerSide='front',readerGeneration=0;
 async function showSourceReader(which='front'){

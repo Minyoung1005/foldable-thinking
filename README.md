@@ -39,6 +39,16 @@ The **Scenarios** menu plays authored demonstrations with live model calls. The 
 
 The default is a single-user localhost app. For a shared demonstration, enable password-protected shared mode: each browser gets a signed session and separate records, with provider-level request limits. [Deployment and Docker instructions](deploy/README.md). Do not expose the default local mode as a public server.
 
+## Final presentation modes
+
+Click **Final modes** in the header, or open `/?final=1`. Choose **Abstraction**, **Re-experience**, or **New combinations**. Each choice creates a separate, unfolded provisional 4×3 sheet; the default starts blank. Optional authored notes are explicitly labelled examples. The normal homepage still opens directly into the paper studio, and **Scenarios** retains the original toy stories.
+
+- **Abstraction:** write first, fold an example layer, request a live AI framing, then bring one detail back.
+- **Re-experience:** record your own actions or use the one-time synthetic example path. Choose refold or unfold; the guide waits for actual input and preserves the original history. AI cues are optional. Recording the path does not automatically call AI.
+- **New combinations:** the two example contact buttons connect specified front sides through the synthetic conductivity adapter. Contacted panels are highlighted without changing their 3D geometry. Ask AI to explore that pair; release or choose another contact when ready.
+
+Input presets are demonstration fixtures, not Linda’s/Haoran’s final sculptures, Eleanor’s measured wiring, or participant data. Their source labels survive exports and AI snapshots. Example buttons refuse to inject data into a modified/live calibration. Use **Sensor inputs & replay** for real mappings and incoming readings. AI starts paused and no prerecorded response is substituted.
+
 ## Conductivity workbench
 
 Open **Settings → Sensor inputs & replay**, or `/inputs.html`. Create a synthetic 4×3 paper to test contact events, or configure a recorded/live input with wire-to-panel/side mappings and measured thresholds. CSV replay and browser Arduino USB serial input feed the same backend adapter. Input source, raw readings and contact transitions are preserved in exports; electrical contacts do not pretend to measure 3D angles or visibility. [Input format and integration instructions](scripts/README.md#conductivity-input-december-1-meeting).

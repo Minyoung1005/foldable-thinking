@@ -88,3 +88,9 @@ The new 4×3 simulator rig uses equal cells and provisional cuts; see its refere
 ### Guided contact replay
 
 After recording a baseline and contact changes, start a guide with `POST /api/studio/records/:id/guidance`, header `X-Fold-Token`, and JSON `{"direction":"refold"}` or `{"direction":"unfold"}`. The response's `guideView` supplies the phase (`setup`, `active`, `recovery`, `complete`), progress, next action and missing-reading flag. Continue sending ordinary sensor samples; no separate "advance" endpoint exists. The same route guides virtual hinge events without converting contacts into angles. For live inputs, send continuously: after a five-second gap, complete a fresh stable window and restore any requested checkpoint before continuing.
+
+### Final-mode fixtures
+
+Create a new presentation paper at `POST /api/studio/records` with `{"finalDemo":{"preset":"abstraction","notes":"blank"}}`. Presets: `abstraction`, `reexperience`, `creativity`; notes: `blank` or `example`. New papers are unfolded, use the provisional grid, and have automatic AI paused. Example input definitions are in `public/final-presets.js`; these are not the team's measured designs.
+
+Apply an allowed fixture with `POST /api/studio/records/:id/final-input`, `X-Fold-Token`, and `{"action":"focus"}`. Action IDs are scoped to the chosen preset. Synthetic inputs are logged separately and do not invoke the model unless automatic AI is explicitly enabled. The ordinary `/ai/:kind` endpoint remains available for intentional requests. `activeSensorContacts` in record responses contains only current confirmed contacts, so UI highlights expire with live evidence.
