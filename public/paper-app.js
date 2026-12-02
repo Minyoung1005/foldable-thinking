@@ -1,3 +1,4 @@
+import {watchRecord} from './record-sync.js';
 import {sourceFor} from './source-artwork.js';
 import {loadSourceTextures} from './source-textures.js';
 import {actorActivity} from './activity.js';
@@ -74,7 +75,7 @@ async function openRecord(id){
  if(player&&state?.id!==id){player.stop();player=null;playbackPhase='';}
  const generation=++recordGeneration;manualActivity=null;clearTimeout(manualActivityTimer);transportReady=true;stream?.close();scene.cancel();$('write-popover').hidden=true;chosen.clear();chosenSides.clear();const s=await api('/api/studio/records/'+id);if(generation!==recordGeneration)return;
  state=s;selected=s.fragments[0].id;side=s.surfaces[selected]??'front';aiSignature='';localStorage.setItem('foldable-thinking-record',id);history.replaceState(null,'','#'+id);render();for(const n of scene.nodes.values())n.angle=n.target;scene.view('perspective');
- stream=new EventSource(base()+'/stream');stream.onmessage=e=>{if(generation===recordGeneration)setState(JSON.parse(e.data));};stream.onerror=()=>{transportReady=false;$('save-state').textContent='Reconnecting…';renderActors();};stream.onopen=()=>{transportReady=true;$('save-state').textContent='Saved';renderActors();};
+ stream=watchRecord(base(),{getState:()=>state,onRecord:s=>{if(generation===recordGeneration)setState(s);},onConnection:ready=>{if(generation!==recordGeneration)return;transportReady=ready;renderActors();}});
 }
 function render(){
  if(!state)return;$('read-source').hidden=!hasSourceInk(state.paper?.template);scene.update(state,selected,chosen);$('record-name').textContent=state.title;

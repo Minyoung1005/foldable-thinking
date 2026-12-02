@@ -1,3 +1,4 @@
+import {watchRecord} from './record-sync.js';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modes={fold:{n:'1',label:'Fold & abstract',title:'Let the fold find a meaning.',description:'Write on your paper, then fold. AI reads the foreground while preserving the details you put away.',kind:'abstract',action:'Generate abstraction'},revisit:{n:'2',label:'Unfold & revisit',title:'Meet your earlier thinking.',description:'Recall first. Reveal a panel, add a thought on its back, and compare what you thought then with what you think now.',kind:'compare',action:'Compare past & present'},replay:{n:'3A',label:'Re-experience',title:'Follow the path you made.',description:'Replay your original sequence. AI gives contextual cues; you choose the next fold.',kind:'cue',action:'Ask for a memory cue'},combine:{n:'3B',label:'New combinations',title:'A new arrangement. A new possibility.',description:'Bring two or more panels together. AI synthesizes their meaning and offers new connections; write the inspiration that is yours.',kind:'combine',action:'Explore this combination'},study:{n:'S',label:'Study workflow',title:'A postcard to your future self.',description:'Record your paper practice first. AI analysis begins at Stage S6, after writing, waiting, revisiting and refolding.',kind:'study',action:'Analyze the study record'}};
@@ -19,7 +20,7 @@ async function openRecord(id){
  stream?.close();selected.clear();thoughtsDirty=false;$('survey').replaceChildren();state=await api('/api/studio/records/'+id);
  localStorage.setItem('foldable-thinking-record',id);history.replaceState(null,'','#'+id);render();
  $('recollection').value=state.recollection;$('reflection').value=state.reflection;
- stream=new EventSource(base()+'/stream');stream.onmessage=e=>setState(JSON.parse(e.data));stream.onerror=()=>{$('ai-progress').textContent='Reconnecting to the record stream…';};
+ stream=watchRecord(base(),{getState:()=>state,onRecord:setState,onConnection:ready=>{if(!ready)$('ai-progress').textContent='Reconnecting to your paper…';}});
  await refreshRecords();
 }
 async function refreshRecords(){const records=await api('/api/studio/records');$('records').innerHTML=records.map(r=>`<button class="record-link ${r.id===state?.id?'current':''}" data-record="${r.id}">${esc(r.title)}<small>${r.mode==='study'?'Study':'Live studio'} · ${new Date(r.updatedAt).toLocaleDateString()}</small></button>`).join('');}
