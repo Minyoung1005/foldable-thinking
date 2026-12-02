@@ -94,3 +94,9 @@ After recording a baseline and contact changes, start a guide with `POST /api/st
 Create a new presentation paper at `POST /api/studio/records` with `{"finalDemo":{"preset":"abstraction","notes":"blank"}}`. Presets: `abstraction`, `reexperience`, `creativity`; notes: `blank` or `example`. New papers are unfolded, use the provisional grid, and have automatic AI paused. Example input definitions are in `public/final-presets.js`; these are not the team's measured designs.
 
 Apply an allowed fixture with `POST /api/studio/records/:id/final-input`, `X-Fold-Token`, and `{"action":"focus"}`. Action IDs are scoped to the chosen preset. Synthetic inputs are logged separately and do not invoke the model unless automatic AI is explicitly enabled. The ordinary `/ai/:kind` endpoint remains available for intentional requests. `activeSensorContacts` in record responses contains only current confirmed contacts, so UI highlights expire with live evidence.
+
+### Reviewed front-photo input
+
+Upload the original via `/records/:id/photos` with `stage: "S1"`. A token-authenticated `POST /records/:id/photo-drafts` takes `photoId`, `confirmFront: true`, normalized clockwise `registration.corners`, column boundaries `[0,...,1]` (five entries), row boundaries (four entries), and the labelled registered JPEG's base64 `registeredImage`. The original and registered image remain separate stored photos.
+
+`POST /records/:id/photo-drafts/:draftId/transcribe` requests a real provider call and stores a proposal only. `POST .../:draftId/commit` requires the current `revision` and exactly 12 distinct `cells`, each with `id`, `text`, `status` and `reviewed: true`. Status is `readable`, `uncertain`, `blank` or `unreadable`. The backend rejects stale drafts, locked fronts, incomplete reviews and Study records. All three routes require `X-Fold-Token`; normal shared visitor isolation and model quotas apply. There is no automatic note commit.

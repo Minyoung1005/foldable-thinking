@@ -65,6 +65,17 @@ The sensor workbench supports the same guide for **known contact transitions**. 
 
 Original recordings and attempted/recovered actions remain in the record export. Old records with fold IDs only are labelled as legacy; ambiguous repeated-fold histories require a new recording. The existing toy scenario player and Study protocol remain separate.
 
+## Review a front photo
+
+Open **Settings → Review a front photo**, **Import a front photo** in a final-mode paper, or `/photo.html`. This currently supports an unfolded **4×3 demo sheet**. It does not apply to the old member templates, locked original fronts, or Study records.
+
+1. Save a JPG/PNG/WebP under 2 MB; its original file bytes are retained.
+2. Mark top-left, top-right, bottom-right and bottom-left corners. Adjust the three column boundaries and two row boundaries to match the real writing cells; equal spacing is only a default. Confirm that the photo shows the front.
+3. Save the projective registration. Optionally request live AI transcription, or enter text manually. The labelled crops remain visible beside each cell.
+4. Correct the text, choose readable/uncertain/blank/unreadable, and confirm every cell individually. Only **Replace front with reviewed notes** changes the front. Blank and unreadable cells stay empty; back notes and existing drawing strokes are preserved.
+
+The export retains original/registered images, registration coordinates, model proposals, before-notes and human-reviewed corrections. A paper edit during review makes the draft stale and blocks commitment. AI proposals never write notes directly, and transcription uses the same shared-demo quota. No back-side text is inferred. This is a user-registered planar grid, not automatic 3D reconstruction; crop resolution and handwriting can limit recognition, so review is required.
+
 ## Study workflow
 
 Create a separate Study record in **Study & details**. AI is blocked during S1-S5; S6 performs paper analysis, and S7 runs an independent question-only chatbot. The initial writing, folding and waiting period are not replaced by a scenario video. Export records to retain the question, notes, event history, model metadata and interpretations.

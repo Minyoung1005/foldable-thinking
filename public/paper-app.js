@@ -83,7 +83,7 @@ function render(){
  if(!state)return;const highlights=new Set(chosen);if(tool!=='connect')for(const contact of state.activeSensorContacts??[])for(const panel of contact.panels)highlights.add(panel.panelId);$('read-source').hidden=!hasSourceInk(state.paper?.template);scene.update(state,selected,highlights);$('record-name').textContent=state.title;
  const pattern=state.paper?.template??(state.fragments.length===4?'diagonal':'accordion');$('template-name').textContent=modelNames[pattern];
  $('question-button').textContent=state.question||'What are you thinking about?';$('question-button').title=state.question||'Add your open question';
- $('advanced').href='/advanced.html#'+state.id;$('input-link').href='/inputs.html#'+state.id;$('history-link').href='/advanced.html#'+state.id;
+ $('advanced').href='/advanced.html#'+state.id;$('input-link').href='/inputs.html#'+state.id;$('photo-link').href='/photo.html#'+state.id;$('history-link').href='/advanced.html#'+state.id;
  $('panel-strip').innerHTML=state.fragments.map(f=>`<button data-panel="${f.id}" class="${f.id===selected?'active':''} ${highlights.has(f.id)?'chosen':''}" aria-label="Select panel ${f.id}" aria-pressed="${f.id===selected}">${f.id}${state.foldedIds.includes(f.id)?'<span class="folded-indicator"></span>':''}</button>`).join('');
  $('selected-label').textContent=selected;$('selection-bar').hidden=tool==='connect';$('connect-bar').hidden=tool!=='connect';$('connect-count').textContent=chosen.size?Array.from(chosen).join(' + '):'Choose two panels';$('join').disabled=chosen.size<2||!canEvent('contact');
  const a=state.angles[selected]??(state.foldedIds.includes(selected)?0:180);$('fold-angle').value=a;$('angle-value').textContent=a+'°';$('fold-angle').disabled=!canEvent('angle');$('fold-selected').textContent=a<90?'Unfold':'Fold';$('fold-selected').disabled=!canEvent(a<90?'unfold':'fold');$('fold-direction').disabled=!canEvent('angle');
@@ -146,9 +146,10 @@ function renderFinalMode(){
  const preset=finalPreset(state.finalDemo?.preset),show=!!preset&&!playbackActive();$('final-panel').hidden=!show;
  $('mode').closest('.mode-picker').hidden=!!preset;
  if(!show)return;
+ $('final-photo-link').href='/photo.html#'+state.id;$('final-photo-link').hidden=!!state.original;
  $('final-mode-number').textContent='MODE '+preset.number;$('final-mode-title').textContent=preset.title;$('final-mode-purpose').textContent=preset.summary;$('final-mode-ai').textContent=preset.ai;
  const written=state.fragments.some(f=>f.front||f.back)||Object.values(state.ink??{}).some(sides=>Object.values(sides).some(v=>v.strokes.length));
- if(!written)$('final-mode-purpose').textContent='Write or draw a thought, then try the example inputs.';
+ if(!written)$('final-mode-purpose').textContent='Write, draw or import a front photo, then try the example inputs.';
  $('final-contact-label').hidden=preset.id!=='creativity';$('final-contact-label').textContent=state.activeSensorContacts?.length?state.activeSensorContacts.map(c=>c.panels.map(p=>p.panelId+' '+p.side).join(' + ')+' · '+c.source).join(' / '):'No active contact';
  $('final-provenance').textContent=`${state.finalDemo.geometry}. Input buttons are synthetic examples, not sensor measurements. Notes: ${state.finalDemo.notes}. AI is optional and uses the configured live provider.`;
  const markup=preset.actions.map(a=>`<button data-final-input="${a.id}" title="${esc(a.hint)}" ${!written||(a.type==='record'&&(state.sequenceLocked||state.guidanceRecording?.actions.length))?'disabled':''}>${esc(a.label)}</button>`).join('');

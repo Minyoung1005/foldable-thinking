@@ -110,3 +110,34 @@ test('final-mode API creates separate papers, authenticates input and rejects mi
   const exported=(await f.req(route+'/export')).data;assert.equal(exported.finalDemo.history[0].source,'synthetic-final-preset');assert.equal(exported.eventToken,undefined);
  }finally{await f.close();}
 });
+
+test('photo API keeps proposals separate, enforces token/review and rejects a stale commit atomically',async()=>{
+ let calls=0;const cells=Array.from({length:12},(_,i)=>({id:'F'+(i+1),text:i===0?'Read me':'',status:i===0?'readable':'blank',reason:''}));
+ const f=await fixture({runStructured:async request=>{calls++;assert.equal(request.images.length,1);return {output:{cells},meta:{model:'TEST DOUBLE',live:false}};}});try{
+  const {data:s}=await f.req('/records',{template:'grid-4x3'});await f.patch(s.id,{autoAi:false});const route='/records/'+s.id,headers={'X-Fold-Token':s.eventToken};
+  const jpeg=Buffer.from([255,216,255,217]).toString('base64');
+  let paper=(await f.req(route+'/photos',{stage:'S1',name:'original.jpg',mime:'image/jpeg',data:jpeg})).data;
+  const body={photoId:paper.photos[0].id,confirmFront:true,registration:{corners:[[0,0],[1,0],[1,1],[0,1]],columns:[0,.25,.5,.75,1],rows:[0,1/3,2/3,1]},registeredImage:jpeg};
+  assert.equal((await f.req(route+'/photo-drafts',body)).status,403);const created=await f.req(route+'/photo-drafts',body,headers);assert.equal(created.status,200);const d=created.data.draft,dr=route+'/photo-drafts/'+d.id;
+  const proposal=await f.req(dr+'/transcribe',{},headers);assert.equal(proposal.status,200);assert.equal(calls,1);assert.equal(proposal.data.fragments[0].front,'');assert.equal(proposal.data.photoDrafts[0].attempts[0].cells[0].text,'Read me');
+  const reviewed=cells.map(c=>({...c,reviewed:true}));reviewed[0].text='Human correction';
+  assert.equal((await f.req(dr+'/commit',{revision:d.baseRevision,cells:reviewed.slice(0,11)},headers)).status,400);assert.equal((await f.req(route)).data.fragments[0].front,'');
+  await f.patch(s.id,{fragments:s.fragments.map(f=>({...f,front:f.id==='F2'?'Newer typed note':''}))});
+  assert.equal((await f.req(dr+'/commit',{revision:d.baseRevision,cells:reviewed},headers)).status,409);assert.equal((await f.req(route)).data.fragments[1].front,'Newer typed note');
+  const newer=(await f.req(route+'/photo-drafts',body,headers)).data.draft;
+  const committed=await f.req(route+'/photo-drafts/'+newer.id+'/commit',{revision:newer.baseRevision,cells:reviewed},headers);assert.equal(committed.status,200);assert.equal(committed.data.fragments[0].front,'Human correction');assert.equal(committed.data.fragments.every(f=>f.back===''),true);
+  const exported=(await f.req(route+'/export')).data;assert.equal(exported.photos[0].data,jpeg);assert.equal(exported.photoDrafts[0].attempts[0].cells[0].text,'Read me');assert.equal(exported.photoDrafts[1].commit.before[1].front,'Newer typed note');
+ }finally{await f.close();}
+});
+
+test('late transcription preserves newer front notes and is stored only as a stale proposal',async()=>{
+ let finish;const f=await fixture({runStructured:()=>new Promise(r=>finish=r)});try{
+  const {data:s}=await f.req('/records',{template:'grid-4x3'});await f.patch(s.id,{autoAi:false});const route='/records/'+s.id,headers={'X-Fold-Token':s.eventToken},jpeg=Buffer.from([255,216,255,217]).toString('base64');
+  const photo=(await f.req(route+'/photos',{stage:'S1',mime:'image/jpeg',data:jpeg})).data.photos[0];
+  const d=(await f.req(route+'/photo-drafts',{photoId:photo.id,confirmFront:true,registeredImage:jpeg,registration:{corners:[[0,0],[1,0],[1,1],[0,1]],columns:[0,.25,.5,.75,1],rows:[0,1/3,2/3,1]}},headers)).data.draft;
+  const pending=f.req(route+'/photo-drafts/'+d.id+'/transcribe',{},headers);while(!finish)await new Promise(r=>setTimeout(r,10));
+  await f.patch(s.id,{fragments:s.fragments.map(f=>({...f,front:f.id==='F1'?'Newer human thought':''}))});
+  finish({output:{cells:s.fragments.map(f=>({id:f.id,text:'',status:'blank',reason:''}))},meta:{model:'TEST DOUBLE'}});
+  const result=await pending;assert.equal(result.data.fragments[0].front,'Newer human thought');assert.equal(result.data.photoDrafts[0].attempts[0].stale,true);
+ }finally{await f.close();}
+});

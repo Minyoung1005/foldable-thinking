@@ -13,7 +13,7 @@ async function fixture(options={}){
  const shared=createSharedDemo({runStructured:async()=>{calls++;return response();}},directory,{password,secret,secureCookies:true,...options});
  const app=express();app.use(shared.auth);app.use(express.json());app.use('/api/studio',shared.studio);app.get('/',(_q,r)=>r.send('demo'));
  const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});const base='http://127.0.0.1:'+server.address().port;
- async function req(route,body,cookie,method=body===undefined?'GET':'POST',authorized=true){const r=await fetch(base+route,{method,headers:{'Content-Type':'application/json',...(authorized?{Authorization:auth}:{}),...(cookie?{Cookie:cookie}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});const t=await r.text();return{status:r.status,data:t.startsWith('{')||t.startsWith('[')?JSON.parse(t):t,cookie:r.headers.get('set-cookie')?.split(';')[0],headers:r.headers};}
+ async function req(route,body,cookie,method=body===undefined?'GET':'POST',authorized=true,extraHeaders={}){const r=await fetch(base+route,{method,headers:{'Content-Type':'application/json',...(authorized?{Authorization:auth}:{}),...(cookie?{Cookie:cookie}:{}),...extraHeaders},...(body===undefined?{}:{body:JSON.stringify(body)})});const t=await r.text();return{status:r.status,data:t.startsWith('{')||t.startsWith('[')?JSON.parse(t):t,cookie:r.headers.get('set-cookie')?.split(';')[0],headers:r.headers};}
  return{req,get calls(){return calls;},close:async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));fs.rmSync(directory,{recursive:true,force:true});}};
 }
 test('shared demo fails closed without strong credentials',()=>{
@@ -56,5 +56,23 @@ test('final preset routes inherit visitor isolation and record limits',async()=>
   assert.equal((await f.req('/api/studio/records',{finalDemo:{preset:'abstraction',notes:'blank'}},a.cookie)).status,429);
   assert.equal((await f.req('/api/studio/records/'+paper.id+'/final-input',{action:'bookmark-hinge'},b.cookie)).status,404);
   assert.equal((await f.req('/api/studio/records',undefined,b.cookie)).data.length,0);assert.equal(f.calls,0);
+ }finally{await f.close();}
+});
+
+test('photo drafts are visitor-scoped and transcription consumes the same AI quota',async()=>{
+ const f=await fixture({visitorCalls:1});try{
+  const a=await f.req('/'),b=await f.req('/');const s=(await f.req('/api/studio/records',{template:'grid-4x3'},a.cookie)).data;
+  const route='/api/studio/records/'+s.id,headers={'X-Fold-Token':s.eventToken},jpeg=Buffer.from([255,216,255,217]).toString('base64');
+  const photo=(await f.req(route+'/photos',{stage:'S1',mime:'image/jpeg',data:jpeg},a.cookie)).data.photos[0];
+  const body={photoId:photo.id,confirmFront:true,registeredImage:jpeg,registration:{corners:[[0,0],[1,0],[1,1],[0,1]],columns:[0,.25,.5,.75,1],rows:[0,1/3,2/3,1]}};
+  assert.equal((await f.req(route+'/photo-drafts',body,b.cookie,'POST',true,headers)).status,404);
+  const d=(await f.req(route+'/photo-drafts',body,a.cookie,'POST',true,headers)).data.draft;
+  const endpoint=route+'/photo-drafts/'+d.id+'/transcribe';
+  assert.equal((await f.req(endpoint,{},b.cookie,'POST',true,headers)).status,404);
+  // The generic test double intentionally returns an invalid transcription: it
+  // still counts as a provider call and cannot bypass the visitor budget.
+  assert.equal((await f.req(endpoint,{},a.cookie,'POST',true,headers)).status,502);
+  assert.equal((await f.req(endpoint,{},a.cookie,'POST',true,headers)).status,429);assert.equal(f.calls,1);
+  assert.equal((await f.req(route,undefined,a.cookie)).data.fragments.every(v=>!v.front),true);
  }finally{await f.close();}
 });
