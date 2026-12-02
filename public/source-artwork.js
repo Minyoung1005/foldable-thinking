@@ -1,0 +1,17 @@
+// Immutable reference assets. Registration maps the visible sheet into model XY;
+// occluded or unphotographed regions are explicitly left unobserved.
+const root='/references/originals/';
+export const sourceArtwork={
+ eleanor:{front:{url:root+'eleanor-front-hd.jpg',rotation:90,contrast:1.65},back:{url:root+'eleanor-back-hd.jpg',rotation:90,contrast:1.65},transcript:{front:["I’m wondering how to combine all projects I did during this semester together.",'Negotiation AI-Agent Support Human.','Combined indoor Gas Pollutant detection bird system.','Light Spectrum Visualization.','Foldable postcard-sculpture that stimulate creativity & work with memory.','Fragmented thoughts by AI?','Any hidden connection that I haven’t seen?'],back:['User','observation / experiment','Reflection','electric control for folding plastic']},description:'Eleanor’s original two-sided 600 dpi scans, checked against the photographs of the same sheet. Both scans rotate 90 degrees clockwise; back coordinates then mirror the front sheet horizontally. Transcription is a separate reading aid, not new user notes.'},
+ linda:{front:{url:root+'linda-0.jpeg',rotation:-90,quad:[[.135,.145],[.900,.140],[.912,.823],[.115,.820]],unobserved:[[[0,0],[.15,0],[.13,.14],[0,.19]],[[.94,.03],[1,.03],[1,.28],[.94,.24]],[[0,.84],[.21,.84],[.22,1],[0,1]],[[.87,.96],[.97,.90],[1,.91],[1,1],[.87,1]]]},description:'Linda’s Cognitive Mixer sheet. Photo perspective is registered; pen, scissors and finger occlusions are marked unobserved. Back was not supplied.'},
+ rebecca:{front:{url:root+'rebecca-0.jpeg',quad:[[.005,.045],[.995,.04],[.995,.995],[.005,.995]]},backFragments:{F1:{url:root+'rebecca-3.jpeg',quad:[[35/1600,407/1200],[507/1600,296/1200],[545/1600,444/1200],[56/1600,530/1200]],reading:'I decided to'},F2:{url:root+'rebecca-3.jpeg',quad:[[833/1600,232/1200],[1206/1600,170/1200],[1263/1600,280/1200],[846/1600,310/1200]],reading:'allow for it.'},F3:{url:root+'rebecca-1.jpeg',quad:[[886/1200,918/1600],[1183/1200,846/1600],[1198/1200,940/1600],[932/1200,1022/1600]],reading:'went to bed'},F4:{url:root+'rebecca-1.jpeg',quad:[[80/1200,836/1600],[268/1200,780/1600],[315/1200,879/1600],[105/1200,947/1600]],reading:'Tomorrow'}},description:'Rebecca’s original sentence sheet. The photograph crops the sheet boundary; corners and registration are estimated. Four observed reverse-side handwriting fragments are photo-registered to the corners; their exact placement is estimated and the rest of the back remains unobserved.'},
+ haoran:{front:{url:root+'haoran-2.jpeg',quad:[[.135,.176],[.960,.180],[.998,.860],[.027,.845]]},description:'Haoran’s open X-fold photograph registered to a flat sheet. Existing raised surfaces cause approximate texture registration. Other photographed states are in the reference gallery; the back is unobserved.'}
+};
+export function sourceFor(template){return template?.endsWith('-original')?sourceArtwork[template.replace('-original','')]:null;}
+// Unit-square projective registration. Quad order: top-left, top-right,
+// bottom-right, bottom-left in the upright photograph.
+export function quadPoint(quad,u,v){
+ const [a,b,c,d]=quad,dx1=b[0]-c[0],dx2=d[0]-c[0],dx3=a[0]-b[0]+c[0]-d[0],dy1=b[1]-c[1],dy2=d[1]-c[1],dy3=a[1]-b[1]+c[1]-d[1],det=dx1*dy2-dx2*dy1;
+ const g=Math.abs(det)<1e-12?0:(dx3*dy2-dx2*dy3)/det,h=Math.abs(det)<1e-12?0:(dx1*dy3-dx3*dy1)/det,z=g*u+h*v+1;
+ return [((b[0]-a[0]+g*b[0])*u+(d[0]-a[0]+h*d[0])*v+a[0])/z,((b[1]-a[1]+g*b[1])*u+(d[1]-a[1]+h*d[1])*v+a[1])/z];
+}

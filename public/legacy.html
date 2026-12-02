@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fold / Recall — Learning & Project Memory</title><style>
+:root{--ink:#243d35;--muted:#68746a;--line:#d6d9cd;--cream:#f5f3eb;--green:#274c40;--orange:#b65d3b}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);padding:12px 16px;border-radius:5px;transition:background .2s}button:hover:not(:disabled){background:#e4e8dc}button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #c07c43;outline-offset:3px}button:disabled{cursor:default;opacity:.38}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover:not(:disabled){background:#365e50}.small{font-size:12px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--muted)}header{max-width:1450px;margin:auto;padding:24px 38px;display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:1px solid var(--line)}.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:-1px}.brand span{color:var(--orange)}.topright{display:flex;gap:12px;align-items:center}.status{font-size:11px;color:var(--muted)}main{max-width:1450px;margin:auto;padding:30px 38px 20px}.intro{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}h1{font:normal 42px/1.1 Georgia,serif;letter-spacing:-1.5px;margin:10px 0}p{line-height:1.65} .intro p{font-size:14px;color:var(--muted);margin:0}.selectwrap{min-width:250px}.selectwrap label{display:block;margin-bottom:8px;font-size:12px}select{width:100%;padding:11px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink)}.steps{display:flex;gap:0;margin:22px 0 25px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.step{flex:1;display:flex;align-items:center;gap:12px;padding:16px 12px;color:#90968c;font-size:13px}.step b{font-family:Georgia,serif;font-size:22px;font-weight:normal}.step.active{color:var(--ink);box-shadow:inset 0 -3px var(--green)}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:36px}.workbench{border-right:1px solid var(--line);padding-right:36px}.benchhead{display:flex;align-items:center;justify-content:space-between;gap:15px}.benchhead h2{font-size:15px;margin:0}.counter{font:12px monospace;color:var(--muted)}.paperstage{position:relative;min-height:365px;display:grid;place-items:center;padding:26px 40px;background:radial-gradient(ellipse,#e3e4d6 0%,transparent 68%)}.paper{width:100%;max-width:500px;aspect-ratio:1.45;display:grid;grid-template-columns:1fr 1fr;perspective:1000px;filter:drop-shadow(2px 16px 12px #21382715);transform:rotate(-2deg);transition:transform .7s}.paper.recombined{transform:rotate(2deg)}.tile{position:relative;min-width:0;border-radius:0;border:1px dashed #b8b7a460;background:#fffdf0;padding:20px;text-align:left;min-height:150px;overflow:hidden;display:flex;flex-direction:column;gap:9px;box-shadow:inset 0 0 18px #c9bc8d12;transition:transform .65s,background .65s,color .4s}.tile:hover:not(:disabled){background:#fff9dd}.tile .n{font:11px monospace;opacity:.7}.tile .word{font-size:17px;line-height:1.6;overflow-wrap:anywhere}.tile .cover{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:linear-gradient(135deg,#e6dbc0,#f3e9d1);backface-visibility:hidden;transform-origin:left;transform:rotateY(-95deg);opacity:0;transition:transform .65s,opacity .4s;color:#756b50;font:italic 19px Georgia,serif}.tile.folded .cover{transform:rotateY(0);opacity:1}.tile.folded{background:#eee4ca}.tile.folded .word{visibility:hidden}.tile .present{font-size:12px;color:#8a573d;line-height:1.4}.tile.folded .present{visibility:hidden}.hint{font-size:12px;color:var(--muted);margin:0 0 13px;min-height:32px}.actions{display:flex;flex-wrap:wrap;gap:9px}.path{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap;font-size:12px;border-bottom:1px solid var(--line);padding:12px 0}.path strong{font-size:11px;color:var(--muted);font-weight:normal;margin-right:8px}.path .node{border:1px solid #b7c3b5;border-radius:50%;width:25px;height:25px;display:grid;place-content:center}.aside h2{font:normal 25px Georgia,serif;margin:8px 0 15px}.date{font-size:11px;color:var(--orange);letter-spacing:1px;margin-bottom:8px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:5px}textarea{width:100%;resize:vertical;min-height:72px;padding:9px;background:#fffef780;border:1px solid var(--line);border-radius:3px;color:var(--ink);font-size:13px;line-height:1.5}textarea:disabled{opacity:.7}#now{min-height:92px}.note{font-size:12px;color:var(--muted);line-height:1.65;margin:10px 0}.reflection{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}.comparison{margin-top:14px;padding:16px 18px;background:#e8ecdf;font-size:13px;line-height:1.8;border-left:3px solid var(--green)}.comparison p{margin:6px 0}.comparison strong{font-size:12px}.quote{font-size:12px;color:#4b5d50;white-space:pre-wrap;overflow-wrap:anywhere}.bottom{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;margin-top:25px;border-top:1px solid var(--line);padding-top:19px}.bottom h3{font-size:12px;margin:0 0 7px}.bottom p{font-size:12px;color:var(--muted);margin:0}.footer{display:flex;justify-content:space-between;gap:12px;margin-top:20px;font-size:11px;color:var(--muted)}.banner{padding:10px 14px;margin-bottom:15px;background:#e8ecdf;font-size:12px;line-height:1.5}.hidden{display:none!important}#message{min-height:20px;font-size:12px;color:var(--orange);margin:10px 0 0}#play{min-width:150px}.tag{font-size:10px;border:1px solid #b7c4b5;padding:4px 7px;border-radius:3px;display:inline-block}.aside{min-width:0}.replaymark{color:var(--orange)}
+@keyframes crease-in{from{transform:rotateY(-95deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+@media(max-width:850px){header{padding:18px 20px}main{padding:20px}.intro{align-items:start;flex-direction:column}.selectwrap{width:100%}.layout{grid-template-columns:1fr;gap:26px}.workbench{border-right:0;padding:0}.paperstage{min-height:310px;padding:24px 10px}.bottom{gap:15px}h1{font-size:35px}.topright .status{display:none}.steps .step{padding:12px 7px;font-size:11px;gap:6px}.steps b{font-size:18px}.tile{padding:15px;min-height:140px}.tile .word{font-size:15px}.footer{flex-wrap:wrap}.bottom{grid-template-columns:1fr}.topright{gap:5px}#play{min-width:0;font-size:12px;padding:10px}.brand{font-size:23px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.selectwrap{min-width:305px}.tile .word{font:18px/1.45 Georgia,serif}.tile{min-height:165px}.field textarea{min-height:90px}.paperstage{min-height:405px;padding:35px 25px}.tile.folded .n{visibility:hidden}.tile:disabled{opacity:1}.tile.chosen{box-shadow:inset 0 0 0 3px #b65d3b}.tile .cover{font-size:17px}.reflection{margin-top:16px}.prompt{font:normal 20px/1.45 Georgia,serif;margin:10px 0 15px}.recall-area{min-height:130px}#now{min-height:95px}.scenario-goal{max-width:720px}.comparison h3{margin:0 0 10px;font:20px Georgia,serif}.comparison .source{padding:8px 0;border-bottom:1px solid #cbd5c5}.path{min-height:62px}.actions button{font-size:12px}.ai-note{font-size:11px;line-height:1.5;color:var(--muted);margin-top:12px}.notice{padding:12px 0;color:#8a573d;font-size:12px}.recall-label{display:block;margin-bottom:8px;font-size:12px}.bottom p{font-size:13px}.paper{max-width:510px}.goal{font-size:13px;color:var(--muted);line-height:1.6;margin:8px 0 0}.footer button{font-size:11px;padding:9px}.contextline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tag{border:0;background:#e8ecdf;padding:6px 8px}.paper.recombined{gap:12px;transform:rotate(1deg)}.paper.recombined .tile:not(.chosen){opacity:.42}.paper.recombined .tile.chosen{transform:rotate(-2deg)}.hint{min-height:40px}.step{font-size:12px}#connection{margin-top:14px}.tile:focus-visible{z-index:2}.fieldlabel{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);display:block;margin-bottom:6px}@media(max-width:850px){.selectwrap{min-width:0}.tile .word{font-size:16px}.paperstage{min-height:340px;padding:25px 8px}.tile{min-height:150px}.steps .step{font-size:10px}.brand{white-space:nowrap}.intro h1{font-size:34px}}
+
+/* Each flap is a rigid, two-sided sheet rotating about a shared crease. */
+.paperstage{min-height:535px;padding:36px 0 42px;perspective:1100px;perspective-origin:50% 35%;overflow:visible}
+.paper{--unit:156px;--fold-ms:1400ms;position:relative;display:block;width:calc(var(--unit)*3);height:calc(var(--unit)*3);max-width:none;aspect-ratio:auto;filter:none;perspective:none;transform-style:preserve-3d;transform:rotateX(27deg) rotateZ(-7deg);transition:transform .7s}
+.paper.top-view{transform:rotateX(0deg) rotateZ(0deg)}
+.paper.recombined{gap:0;transform:rotateX(15deg) rotateZ(-4deg)}
+.paper.recombined.top-view{transform:rotateX(0deg) rotateZ(0deg)}
+.paper-center{position:absolute;left:var(--unit);top:var(--unit);width:var(--unit);height:var(--unit);background:#e8e9db;border:1px dashed #a9b1a0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:17px;text-align:center;box-shadow:0 15px 30px #243d3514;backface-visibility:hidden}
+.paper-center strong{font:24px/1.15 Georgia,serif;font-weight:normal}.paper-center small{font-size:9px;letter-spacing:1.5px;text-transform:uppercase}.paper-center .crease-mark{width:24px;height:1px;background:#8f9a83}
+.paper .tile{position:absolute;width:var(--unit);height:var(--unit);min-height:0;padding:0;border:0;display:block;overflow:visible;background:transparent!important;box-shadow:none!important;border-radius:0;transform-style:preserve-3d;opacity:1!important;transition:transform var(--fold-ms) cubic-bezier(.4,0,.2,1);will-change:transform}
+.paper .tile[data-part="0"]{left:var(--unit);top:0;transform-origin:50% 100%}
+.paper .tile[data-part="1"]{left:calc(var(--unit)*2);top:var(--unit);transform-origin:0 50%}
+.paper .tile[data-part="2"]{left:var(--unit);top:calc(var(--unit)*2);transform-origin:50% 0}
+.paper .tile[data-part="3"]{left:0;top:var(--unit);transform-origin:100% 50%}
+.paper .face{position:absolute;inset:0;padding:16px 14px;display:flex;flex-direction:column;gap:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid #d6ccae;background:linear-gradient(125deg,#fffdf1,#f0ead7);box-shadow:0 4px 8px #243d3510;text-align:left;overflow:hidden;pointer-events:none}
+.paper .front{transform:translateZ(.08px)}
+.paper .back{background:linear-gradient(130deg,#eee1c0,#dfcfaa);color:#665a41;align-items:center;justify-content:center;text-align:center;transform:rotateY(180deg) translateZ(.08px)}
+.paper .tile[data-part="0"] .back,.paper .tile[data-part="2"] .back{transform:rotateX(180deg) translateZ(.08px)}
+.paper .tile .n,.paper .tile.folded .n{font:9px/1.35 Arial,sans-serif;letter-spacing:.4px;visibility:visible;opacity:1;color:#7c755d}
+.paper .tile .word,.paper .tile.folded .word{font:15px/1.38 Georgia,serif;visibility:visible;color:#354335;overflow-wrap:anywhere}
+.paper .back .fold-number{font:32px Georgia,serif;font-weight:normal;border-bottom:1px solid #b2a181;padding-bottom:9px;min-width:32px}
+.paper .back .back-label{font:italic 15px/1.4 Georgia,serif}
+.paper .back small{font:9px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+.paper .tile:not(:disabled):hover .front{background:linear-gradient(125deg,#fffae1,#e9dec1)}
+.paper .tile.chosen .front{outline:3px solid #b65d3b;outline-offset:-3px}
+.paper.recombined .tile:not(.chosen) .front{background:#e7e6dc;color:#677062}
+.paper .tile:focus-visible{outline:3px solid #b65d3b;outline-offset:4px}
+.view-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 0 15px;color:var(--muted);font-size:11px}
+.view-tools button{font-size:11px;padding:8px 11px}.view-tools label{display:flex;align-items:center;gap:7px}
+.stage-caption{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#788174}
+@media(min-width:851px) and (max-width:1200px){.paper{--unit:124px}.paper .face{padding:10px}.paper .tile .word{font-size:12px}.paper .tile .n{font-size:8px}.paperstage{min-height:440px}}
+@media(max-width:850px){.paper{--unit:142px}.paperstage{min-height:495px}.paper .tile .word{font-size:14px}}
+@media(max-width:510px){.paper{--unit:99px}.paperstage{min-height:350px}.paper .face{padding:9px 7px;gap:5px}.paper .tile .word{font-size:11px;line-height:1.25}.paper .tile .n{font-size:7px}.paper-center{padding:9px;gap:8px}.paper-center strong{font-size:19px}.paper-center small{font-size:7px}.paper .back .fold-number{font-size:24px}.paper .back .back-label{font-size:12px}.paper .back small{font-size:7px}.paper{transform:rotateX(24deg) rotateZ(-3deg)}.stage-caption{font-size:8px}}
+@media(max-width:360px){.paper{--unit:88px}.paper .tile .word{font-size:10px}.paper .face{padding:6px}.paperstage{min-height:320px}}
+
+
+/* ---- AI panel (added for live inference) ---- */
+.steps .step b{font-size:19px}
+.ai{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.ai-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.badge-live,.badge-off{font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:4px 7px;border-radius:3px;background:#e1e9d8;color:#274c40;white-space:nowrap}
+.badge-off{background:#f1dcd2;color:#8a3a22}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font:11px monospace;border:1px solid #b7c3b5;border-radius:3px;padding:4px 7px;background:#fffdf0;cursor:pointer;color:var(--ink)}
+.chip.hidden-chip{background:#eee4ca;color:#756b50;border-style:dashed}
+.chip:hover{background:#e4e8dc}
+.card{background:#fffdf6;border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:12px 0;font-size:13px;line-height:1.6}
+.card h4{margin:0 0 6px;font:normal 19px/1.35 Georgia,serif}
+.card .label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:10px 0 3px}
+.card ul{margin:4px 0;padding-left:18px}
+.card li{margin:3px 0}
+.card.accepted{border-color:var(--green);box-shadow:inset 3px 0 0 var(--green)}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid #b7c3b5;border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.error{color:#8a3a22;background:#f6e4dc;padding:10px 12px;border-radius:4px;font-size:12px;margin:10px 0;line-height:1.5}
+.paper .tile.ref-hit .front,.paper .tile.ref-hit .back{outline:3px solid #c07c43;outline-offset:-3px}
+.paper .tile.ref-hit .front{background:linear-gradient(125deg,#fff4c9,#f3e5b7)}
+.meta{font-size:11px;color:var(--muted);line-height:1.5}
+.version{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--orange)}
+.ai textarea{min-height:70px}
+.relation{font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 6px;border-radius:3px;background:#e8ecdf;margin-left:6px}
+.relation.challenges{background:#f1dcd2;color:#8a3a22}.relation.qualifies{background:#f3e9d1;color:#7a5a2a}
+.vislist{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.vislist .label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.actions.tight{margin-top:10px}
+#focus{min-height:44px}
+@media(max-width:850px){.vislist{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand">Fold <span>/</span> Recall</div><div class="topright"><span class="status" id="aiStatusTop">Checking AI connection…</span><button id="play" class="primary">▶ Demo: fold &amp; abstract</button></div></header>
+<main>
+<div class="intro"><div><div class="eyebrow">A tangible practice for learning &amp; making</div><h1>Keep what you learned.<br>Use it next time.</h1><p class="scenario-goal">Fold an experience away. Let the model propose what the visible parts mean. Recall it. Unfold the details that qualify it.</p></div><div class="selectwrap"><label for="scenario">TRY A PRACTICAL SCENARIO</label><select id="scenario"><option value="experiment">01 / Learn from a failed prototype</option><option value="learn">02 / Remember what you learned</option><option value="decision">03 / Recover a project decision</option></select></div></div>
+<div class="banner hidden" id="autobanner">Demo in progress: folding two fragments, then requesting a live abstraction.</div>
+<div class="steps" aria-label="Interaction stages"><div class="step active"><b>01</b> Record &amp; fold</div><div class="step"><b>02</b> Abstract &amp; review</div><div class="step"><b>03</b> Recall &amp; unfold</div><div class="step"><b>04</b> Reconnect &amp; apply</div></div>
+<div class="layout"><section class="workbench" aria-label="Paper interaction simulation"><div class="benchhead"><h2 id="benchTitle"></h2><span class="counter" id="counter"></span></div><div class="paperstage"><div class="paper" id="paper"><div class="paper-center" aria-hidden="true"><small>Keep for later</small><strong>A lesson<br>in your hands.</strong><span class="crease-mark"></span><small>Fold / Recall</small></div></div><div class="stage-caption">Four flaps · one connected sheet · your fold order</div></div><div class="view-tools"><span id="viewHint">Tap a flap to fold it inward. Folding selects what stays in the foreground.</span><button id="view" aria-pressed="false">Top view</button></div><p class="hint" id="hint"></p><div class="actions"><button id="next">Fold next fragment</button><button id="undo">Undo last fold</button><button id="generate" class="primary">Generate abstraction</button><button id="unfold">Unfold one layer</button><button id="replay">Replay my fold order</button><button id="combine">Connect two fragments</button></div><div class="path"><strong>YOUR FOLD ORDER</strong><span id="path" style="display:contents"></span></div><div id="connection" class="comparison hidden"></div><p id="message" role="status" aria-live="polite"></p></section>
+<aside class="aside"><div class="eyebrow" id="usecase"></div><h2 id="title"></h2><p class="goal" id="context"></p>
+<div id="thenSection" class="reflection"><div class="date">THEN / THE ORIGINAL RECORD</div><div class="fields" id="fields"></div><div class="field" style="margin-top:10px"><label for="focus">OPTIONAL / WHAT DO YOU WANT THIS RECORD TO BE ABOUT?</label><textarea id="focus" maxlength="300" placeholder="A stated focus for the model, e.g. “what to test next”. Leave empty to let the fold decide."></textarea></div><p class="note">Original notes are preserved permanently. They lock once you fold; AI interpretations are stored separately and stay editable.</p></div>
+<section id="aiSection" class="ai" aria-live="polite"><div class="ai-head"><div class="date" style="margin:0">AI / PROPOSED ABSTRACTION</div><span id="aiBadge" class="badge-off">AI not connected</span></div><p class="meta" id="aiMeta"></p><div class="vislist" id="vislist"></div><div id="aiStatus"></div><div id="aiBody"></div></section>
+<div id="recallSection" class="reflection hidden"><div class="date">LATER / BEFORE YOU LOOK</div><p class="prompt" id="recallPrompt"></p><label for="recall" class="recall-label">What do you remember?</label><textarea id="recall" class="recall-area" maxlength="600" placeholder="Write what you remember before revealing the hidden fragments."></textarea><p class="note">The hidden notes stay folded until you unfold them. A partial recollection is enough.</p><button id="sampleRecall" class="small">Use sample recollection</button></div>
+<section id="reconnectSection" class="reflection hidden"><div class="date">RECONNECT / WHAT THE REVEALED DETAILS CHANGE</div><div id="reconnectBody"></div></section>
+<div id="reflectSection" class="reflection hidden"><div class="date">NOW / WHAT WILL YOU DO WITH IT?</div><label for="now" class="recall-label">What did you miss, and what will you try next?</label><textarea id="now" maxlength="600" placeholder="Name one detail you recovered and one next action."></textarea><div class="actions" style="margin-top:10px"><button id="compare" class="primary">Compare my notes</button><button id="sampleNow">Use sample reflection</button><button id="apply">Generate next-experiment question</button></div><div class="comparison hidden" id="comparison" aria-live="polite"></div><div id="applyBody"></div><p class="ai-note">Exact quotes come from your record. Abstractions, reconnections and the next-experiment question are live model outputs and are labeled with the model that produced them.</p></div></aside></div>
+<div class="bottom"><div><h3>01 / Give the memory a physical cue</h3><p>Write on the four flaps of a paper memory packet. Fold away the details you want in the background and keep the rest visible. Here, clicks stand in for your hands; the same fold events could later come from a camera.</p></div><div><h3>02 / Let the fold propose a meaning</h3><p>The model reads your visible fragments as the foreground and the folded ones as constraints, then proposes one short abstraction with its sources, omitted context and uncertainty. Accept it, edit it, or ask for another.</p></div><div><h3>03 / Recall, unfold, apply</h3><p>Recall before you reveal. Each unfolded fragment can be reconnected to the accepted abstraction. Finish with one concrete question for the next experiment.</p></div></div>
+<div class="footer"><span id="saveStatus">Saved in this browser · Notes are sent only to your local server when you request an AI step</span><div><a href="/ai-lab.html" class="small" style="margin-right:10px;color:var(--muted)">Concept lab (scripted)</a><button id="export">Export my record</button> <button id="reset">Reset this scenario</button></div></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const cases={
+ experiment:{label:'MAKING / A FAILED ATTEMPT WORTH KEEPING',title:'Turn a failed build into a better test.',context:'Capture a prototype failure while the details are fresh. Fold some of it away, let the model propose what the rest means, and reopen the record before building the next version.',labels:['What happened','What we observed','What we changed','What remains uncertain'],parts:['Our cardboard phone stand tipped backward when we tapped the screen.','The base stayed intact; the whole stand rotated backward.','A wider base stayed upright in our next test.','We also lowered the phone, so we do not know which change helped.'],prompt:'You are about to build the next stand. What failed, and what do you think fixed it?',recall:'The stand tipped backward. Making the base wider seemed to fix it.',now:'We changed two things at once. I will keep the phone height fixed and compare two base widths before choosing the next design.',bridge:'Pair the observed failure with the unresolved question. What is the smallest test that would tell you more?',pair:[1,3],demoFolds:[1,2]},
+ learn:{label:'STUDY / A CONCEPT YOU WANT TO USE',title:'Remember the method, not just the answer.',context:'After a workshop on testing ideas, save a useful method. A week later, retrieve it before planning your own test.',labels:['The concept','A concrete example','What I nearly missed','How to use it'],parts:['Change one variable at a time to learn what caused a result.','To compare two paper bridges, change the fold pattern and keep the paper size the same.','Keep the load position the same, too. Otherwise the comparison is unclear.','Write down the setup and repeat each test before drawing a conclusion.'],prompt:'You need to compare two new designs. How would you make it a fair test?',recall:'Change one thing at a time. I remember comparing two paper bridges, but not the rest of the setup.',now:'I forgot to keep the load position fixed. For my next test, I will mark the center of each bridge and use the same weights.',bridge:'Combine the test method with a detail you nearly forgot. What will you put on your next experiment checklist?',pair:[0,2],demoFolds:[2,3]},
+ decision:{label:'TEAMWORK / THE REASON BEHIND A CHOICE',title:'Recover why the team chose it.',context:'Record a decision during a project. Two weeks later, revisit the evidence when a teammate asks to reverse it.',labels:['The decision','The evidence','The trade-off','When to reconsider'],parts:['We chose a single start button for our interactive prototype.','In our trial, three of four testers hesitated when the screen showed five options.','We removed shortcuts that experienced users might want.','Revisit shortcuts after first-time users can finish the main task without help.'],prompt:'A teammate wants to add the five options back. What do you remember about the original decision?',recall:'We chose one button to make the prototype simpler. I cannot remember whether this was a preference or something we observed.',now:'The choice came from a small user trial, not just taste. We should first test whether new users can finish the task, then try an optional shortcut.',bridge:'Bring the original evidence together with the condition for reconsidering. What should the team test before reopening this decision?',pair:[1,3],demoFolds:[1,2]}
+};
+const fid=i=>'F'+(i+1),fidx=id=>Number(String(id).slice(1))-1;
+const key='fold-recall-ai-v3';let selected='experiment',saved={},state,mode='manual',timers=[],generation=0,moving=false;
+const fresh=id=>({parts:[...cases[id].parts],focus:'',recall:'',now:'',order:[],revealed:0,phase:'fold',compared:false,chosen:[],abstractions:[],acceptedVersion:null,editing:false,reconnections:[],nextQuestion:null});
+const isStr=(v,max)=>typeof v==='string'&&v.length<=max;
+const valid=s=>s&&Array.isArray(s.parts)&&s.parts.length===4&&s.parts.every(t=>isStr(t,400))&&isStr(s.focus,300)&&['recall','now'].every(k=>isStr(s[k],600))&&Array.isArray(s.order)&&s.order.length<=4&&new Set(s.order).size===s.order.length&&s.order.every(n=>Number.isInteger(n)&&n>=0&&n<4)&&Number.isInteger(s.revealed)&&s.revealed>=0&&s.revealed<=s.order.length&&['fold','abstract','stored','unfold','reflect','replay','combine'].includes(s.phase)&&typeof s.compared==='boolean'&&Array.isArray(s.chosen)&&s.chosen.length<=2&&Array.isArray(s.abstractions)&&s.abstractions.length<=50&&(s.acceptedVersion===null||Number.isInteger(s.acceptedVersion))&&Array.isArray(s.reconnections)&&s.reconnections.length<=4&&(s.nextQuestion===null||typeof s.nextQuestion==='object');
+try{const data=JSON.parse(localStorage.getItem(key)||'{}');for(const id of Object.keys(cases))if(valid(data[id])){saved[id]=data[id];saved[id].editing=false}}catch(e){$('saveStatus').textContent='Storage unavailable. Export your record before leaving.'}
+function persist(){saved[selected]=structuredClone(state);try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){$('saveStatus').textContent='Auto-save unavailable. Use Export my record.'}}
+function cancel(){moving=false;generation++;timers.forEach(clearTimeout);timers=[];}
+function later(fn,ms){const g=generation;timers.push(setTimeout(()=>{if(g===generation)fn()},ms));}
+function say(t){$('message').textContent=t}
+function load(id){cancel();abortAll();mode='manual';selected=id;state=structuredClone(saved[id]||fresh(id));if(state.phase==='replay'){state.phase='reflect';state.revealed=state.order.length}render()}
+// A fragment is hidden when it was folded and has not yet been unfolded (last folded, first revealed).
+function folded(i){return state.phase!=='combine'&&state.order.includes(i)&&!state.order.slice(state.order.length-state.revealed).includes(i)}
+const hiddenIdx=()=>[0,1,2,3].filter(folded),visibleIdx=()=>[0,1,2,3].filter(i=>!folded(i));
+const accepted=()=>state.abstractions.find(a=>a.version===state.acceptedVersion)||null;
+const latestAbs=()=>state.abstractions.length?state.abstractions[state.abstractions.length-1]:null;
+const current=()=>state.phase==='abstract'?latestAbs():(accepted()||latestAbs());
+let reconnectTarget=null;
+// Snapshot of everything an inference depends on. A response is discarded if this changed meanwhile.
+function snapshot(){const s=JSON.stringify({p:state.parts,f:state.focus,o:state.order,r:state.revealed,a:state.acceptedVersion});let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(16)}
+
+// ---- Fold-event interface. Clicks emit events today; a camera adapter would emit the same shape. ----
+const foldEvents={listeners:new Set(),on(fn){this.listeners.add(fn);return()=>this.listeners.delete(fn)},emit(evt){const e={type:evt.type,fragmentId:evt.fragmentId,source:evt.source||'click',at:Date.now()};for(const fn of this.listeners)fn(e)}};
+foldEvents.on(e=>{if(e.type==='fold')fold(fidx(e.fragmentId));else if(e.type==='unfold')unfold()});
+window.FoldRecall={foldEvents,cameraAdapter:null /* not implemented: a future adapter calls foldEvents.emit({type:'fold',fragmentId:'F2',source:'camera'}) */};
+
+// ---- AI connection status ----
+let ai={connected:false,provider:null,model:null,reason:'Checking…',auth:null};
+async function fetchStatus(){try{const r=await fetch('/api/status');ai=await r.json()}catch(e){ai={connected:false,reason:'The local server did not answer. Start it with `npm start`.'}}renderAI()}
+function aiLabel(){return ai.connected?(ai.provider||'AI')+' · '+(ai.model||'model')+(ai.auth?' · '+ai.auth:''):'AI not connected'}
+
+// ---- Inference requests with stale-response protection ----
+const inflight={};let requestCounter=0;const busy={};const lastError={};
+function abortAll(){for(const k of Object.keys(inflight)){inflight[k]?.controller.abort();delete inflight[k];busy[k]=false}}
+async function callAI(kind,endpoint,payload){
+ if(!ai.connected){lastError[kind]='AI not connected. '+(ai.reason||'');renderAI();return null}
+ inflight[kind]?.controller.abort();
+ const controller=new AbortController(),requestId=kind+'-'+(++requestCounter),snapshotId=snapshot();
+ inflight[kind]={controller,requestId};busy[kind]=true;lastError[kind]=null;renderAI();
+ let data=null,err=null;
+ try{const r=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({requestId,snapshotId,...payload}),signal:controller.signal});data=await r.json();if(!r.ok)err=data.message||('Request failed ('+r.status+')')}
+ catch(e){if(e.name==='AbortError')return null;err='Could not reach the local server: '+e.message}
+ if(inflight[kind]?.requestId!==requestId)return null; // superseded
+ delete inflight[kind];busy[kind]=false;
+ if(!err&&(data.snapshotId!==snapshotId||snapshot()!==snapshotId)){lastError[kind]='Your notes or fold state changed while the model was working. The result was discarded; run it again.';renderAI();return null}
+ if(err){lastError[kind]=err;renderAI();return null}
+ fetchStatus(); // refresh provider/model label with the model that actually answered
+ return data;
+}
+function fragmentsPayload(){return {fragments:state.parts.map((t,i)=>({id:fid(i),text:t})),visibleIds:visibleIdx().map(fid),hiddenIds:hiddenIdx().map(fid),foldOrder:state.order.map(fid),focus:state.focus}}
+async function generate(){
+ if(state.phase!=='fold'&&state.phase!=='abstract')return;
+ if(!state.order.length){say('Fold at least one fragment first. Folding chooses what stays in the foreground.');return}
+ if(state.order.length===4){say('Keep at least one fragment visible so the model has a foreground.');return}
+ state.phase='abstract';state.editing=false;persist();render();say('Requesting a live abstraction from '+aiLabel()+'…');
+ const data=await callAI('abstract','/api/abstract',fragmentsPayload());if(!data)return;
+ const version=(latestAbs()?.version||0)+1;
+ state.abstractions.push({version,text:data.result.abstraction,source:'ai',snapshotId:data.snapshotId,model:data.meta.model,provider:data.meta.provider,live:data.meta.live===true,createdAt:new Date().toISOString(),data:data.result,hiddenIds:hiddenIdx().map(fid),visibleIds:visibleIdx().map(fid)});
+ persist();render();say('Abstraction v'+version+' proposed. Review its sources, then accept, edit, or regenerate.')
+}
+function acceptAbstraction(version){state.acceptedVersion=version;state.editing=false;if(state.phase==='abstract')state.phase='stored';persist();render();say('Abstraction v'+version+' accepted. Now write what you remember before unfolding.')}
+function saveEdit(){const t=$('absEdit').value.trim();if(!t){say('Write the edited abstraction first.');return}const base=current();const version=(base?.version||0)+1;state.abstractions.push({...structuredClone(base||{data:null}),version,text:t,source:'edited',createdAt:new Date().toISOString(),editedFrom:base?.version||null});state.acceptedVersion=version;state.editing=false;if(state.phase==='abstract')state.phase='stored';persist();render();say('Edited abstraction saved as v'+version+' and accepted. The model’s version is kept in the history.')}
+async function reconnect(i){
+ const acc=accepted();if(!acc||folded(i))return;
+ reconnectTarget=i;say('Asking how fragment '+fid(i)+' relates to the accepted abstraction…');
+ const data=await callAI('reconnect','/api/reconnect',{...fragmentsPayload(),acceptedAbstraction:acc.text,revealedId:fid(i),recollection:state.recall});if(!data)return;
+ state.reconnections=state.reconnections.filter(r=>r.fragmentIndex!==i);
+ state.reconnections.push({fragmentIndex:i,abstractionVersion:acc.version,result:data.result,model:data.meta.model,provider:data.meta.provider,live:data.meta.live===true,createdAt:new Date().toISOString()});
+ persist();render();say('Reconnection for '+fid(i)+' received: it '+data.result.relation.replace('_',' ')+' the abstraction.')
+}
+function adoptRevision(i){const r=state.reconnections.find(x=>x.fragmentIndex===i);if(!r?.result.revised_abstraction)return;const version=(latestAbs()?.version||0)+1;state.abstractions.push({version,text:r.result.revised_abstraction,source:'ai-revised',model:r.model,provider:r.provider,live:r.live,createdAt:new Date().toISOString(),revisedAfter:fid(i),data:null,editedFrom:state.acceptedVersion});state.acceptedVersion=version;persist();render();say('Revised abstraction adopted as v'+version+'. Earlier versions stay in the history.')}
+async function applyNext(){
+ const acc=accepted();if(!acc||state.revealed!==state.order.length)return;
+ say('Generating one concrete question for the next experiment…');
+ const data=await callAI('apply','/api/apply',{...fragmentsPayload(),acceptedAbstraction:acc.text,recollection:state.recall,reflection:state.now,reconnections:state.reconnections.map(r=>({fragment_id:fid(r.fragmentIndex),relation:r.result.relation,what_it_adds:r.result.what_it_adds}))});if(!data)return;
+ state.nextQuestion={result:data.result,model:data.meta.model,provider:data.meta.provider,live:data.meta.live===true,abstractionVersion:acc.version,createdAt:new Date().toISOString()};persist();render();say('Next-experiment question received.')
+}
+
+// ---- Rendering ----
+function render(){const c=cases[selected],complete=state.order.length>0&&state.revealed===state.order.length&&['unfold','reflect','combine','replay'].includes(state.phase)||state.phase==='reflect'||state.phase==='combine',auto=mode==='auto',replaying=state.phase==='replay';
+ $('usecase').textContent=c.label;$('title').textContent=c.title;$('context').textContent=c.context;$('scenario').value=selected;$('scenario').disabled=auto;
+ $('play').textContent=auto?'■ Stop demo':'▶ Demo: fold & abstract';$('autobanner').classList.toggle('hidden',!auto);
+ const locked=state.order.length>0;
+ $('thenSection').classList.toggle('hidden',!(state.phase==='fold'));
+ $('recallSection').classList.toggle('hidden',!['stored','unfold','reflect','combine','replay'].includes(state.phase));
+ $('reconnectSection').classList.toggle('hidden',!(state.revealed>0&&['unfold','reflect','combine'].includes(state.phase)));
+ $('reflectSection').classList.toggle('hidden',!(complete&&!replaying));
+ $('fields').replaceChildren();state.parts.forEach((v,i)=>{const div=document.createElement('div');div.className='field';const label=document.createElement('label');label.htmlFor='part'+i;label.textContent=fid(i)+' / '+c.labels[i];const t=document.createElement('textarea');t.id='part'+i;t.maxLength=400;t.value=v;t.disabled=locked||auto;t.addEventListener('input',()=>{abortAll();state.parts[i]=t.value;persist();renderPaper();renderAI()});div.append(label,t);$('fields').append(div)});
+ $('focus').value=state.focus;$('focus').disabled=locked||auto;
+ $('recallPrompt').textContent=c.prompt;$('recall').value=state.recall;$('recall').disabled=state.phase!=='stored'||auto;$('sampleRecall').disabled=state.phase!=='stored'||auto;
+ $('now').value=state.now;$('now').disabled=!complete||auto||replaying;$('compare').disabled=!complete||!state.now.trim()||auto||replaying;$('sampleNow').disabled=!complete||auto||replaying;$('apply').disabled=!complete||auto||replaying||!accepted()||busy.apply;
+ const canFold=state.phase==='fold'&&!auto&&!moving;
+ $('next').disabled=!canFold||state.order.length>=4;$('undo').disabled=!canFold||!state.order.length;
+ $('generate').disabled=!(['fold','abstract'].includes(state.phase))||auto||moving||!state.order.length||state.order.length===4||busy.abstract||!ai.connected;
+ $('generate').textContent=state.phase==='abstract'&&state.abstractions.length?'Regenerate abstraction':'Generate abstraction';
+ $('unfold').disabled=!['stored','unfold'].includes(state.phase)||!state.recall.trim()||auto||moving||state.revealed>=state.order.length;
+ $('replay').disabled=!complete||auto||replaying||moving;$('combine').disabled=!complete||auto||replaying||moving;$('reset').disabled=auto||replaying;$('export').disabled=auto||replaying;
+ const phase=state.phase,index=phase==='fold'?0:phase==='abstract'?1:(phase==='stored'||phase==='unfold'||phase==='replay')?2:3;
+ document.querySelectorAll('.step').forEach((s,i)=>{s.classList.toggle('active',i===index);if(i===index)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current')});
+ $('benchTitle').textContent=phase==='combine'?'Choose two fragments to carry forward.':phase==='replay'?'Replay the sequence you made.':complete?'What do the recovered details change?':phase==='unfold'?'Recover one detail at a time.':phase==='stored'?'Before you open it, try to remember.':phase==='abstract'?'Review what the fold proposes.':'Choose what to fold away.';
+ $('counter').textContent=phase==='combine'?state.chosen.length+' / 2 SELECTED':(phase==='unfold'||complete)?state.revealed+' / '+state.order.length+' REVEALED':state.order.length+' / 4 FOLDED · '+(4-state.order.length)+' VISIBLE';
+ $('hint').textContent=phase==='combine'?'Tap two fragments to put them in conversation. Your original notes and fold order are preserved.':phase==='replay'?'Watch each fragment close in your recorded order. All reopen when the replay ends.':complete?'Compare what you remembered with the details you recovered. Reconnect each revealed fragment, then ask for a next-experiment question.':phase==='stored'?'Write what you remember on the right, then unfold one layer at a time.':phase==='unfold'?'The last fragment you folded is the first one you uncover. Ask how each revealed detail changes the abstraction.':phase==='abstract'?'The visible fragments set the theme; the folded ones constrain it. Accept, edit, or regenerate on the right, or undo a fold to change the selection.':'Edit the notes, then tap the paper to fold fragments away. Hidden fragments are not lost; they become background evidence. Leave at least one visible, then generate.';
+ $('path').replaceChildren();if(!state.order.length){const s=document.createElement('span');s.textContent='No folds yet';$('path').append(s)}state.order.forEach(i=>{const s=document.createElement('span');s.className='node';s.textContent=fid(i);s.style.width='auto';s.style.padding='0 7px';s.style.borderRadius='12px';$('path').append(s)});
+ renderPaper();renderComparison();renderConnection();renderAI();
+}
+const flapNodes=[];
+function renderPaper(){
+ const paper=$('paper');paper.classList.toggle('recombined',state.phase==='combine');
+ [0,1,2,3].forEach(i=>{
+  let b=flapNodes[i];
+  if(!b){
+   b=document.createElement('button');b.type='button';b.dataset.part=i;b.className='tile';
+   const front=document.createElement('span');front.className='face front';
+   const n=document.createElement('span');n.className='n';
+   const w=document.createElement('span');w.className='word';front.append(n,w);
+   const back=document.createElement('span');back.className='face back';back.setAttribute('aria-hidden','true');
+   const number=document.createElement('span');number.className='fold-number';number.textContent=fid(i);
+   const label=document.createElement('span');label.className='back-label';label.textContent='Held for later';
+   const mark=document.createElement('small');mark.textContent='Fold / Recall';back.append(number,label,mark);
+   b.append(front,back);b.front=front;b.labelNode=n;b.textNode=w;flapNodes[i]=b;paper.append(b);
+   b.onclick=()=>{if(state.phase==='fold')foldEvents.emit({type:'fold',fragmentId:fid(i),source:'click'});else if(state.phase==='combine'){
+    if(state.chosen.includes(i))state.chosen=state.chosen.filter(x=>x!==i);
+    else{if(state.chosen.length===2)state.chosen.shift();state.chosen.push(i)}persist();render();
+   }};
+  }
+  const closed=folded(i),rank=Math.max(0,state.order.indexOf(i));
+  b.classList.toggle('folded',closed);b.classList.toggle('chosen',state.phase==='combine'&&state.chosen.includes(i));
+  b.labelNode.textContent=fid(i)+' / '+cases[selected].labels[i].toUpperCase();
+  b.textNode.textContent=state.parts[i]||'An unwritten fragment';
+  b.setAttribute('aria-label','Fragment '+fid(i)+(closed?', folded (hidden)':', visible: '+state.parts[i]));
+  b.setAttribute('aria-pressed',String(state.phase==='combine'?state.chosen.includes(i):closed));
+  b.front.setAttribute('aria-hidden',String(closed));
+  b.disabled=moving||mode!=='manual'||!['fold','combine'].includes(state.phase)||(state.phase==='fold'&&closed);
+  const angle=closed?180:0,axis=(i===0||i===2)?'X':'Y',sign=(i===0||i===1)?-1:1;
+  const height=closed?1+rank*.8:0;
+  b.style.transform='translateZ('+height+'px) rotate'+axis+'('+(sign*angle)+'deg)';
+ });
+}
+function highlight(id){const i=fidx(id);const b=flapNodes[i];if(!b)return;document.querySelectorAll('.tile.ref-hit').forEach(x=>x.classList.remove('ref-hit'));b.classList.add('ref-hit');setTimeout(()=>b.classList.remove('ref-hit'),1800);say(folded(i)?id+' is currently folded (hidden). Its text: “'+state.parts[i]+'”':id+': “'+state.parts[i]+'”');b.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function chip(id,{hidden=false}={}){const s=document.createElement('button');s.type='button';s.className='chip'+(hidden?' hidden-chip':'');s.textContent=id+(hidden?' · folded':'');s.title=state.parts[fidx(id)];s.onclick=()=>highlight(id);return s}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function metaLine(obj){return (obj.live?'Live request · ':'')+(obj.provider||'')+' · '+(obj.model||'')+' · '+new Date(obj.createdAt).toLocaleTimeString()}
+function syncGenerate(){$('generate').disabled=!(['fold','abstract'].includes(state.phase))||mode==='auto'||moving||!state.order.length||state.order.length===4||!!busy.abstract||!ai.connected}
+function renderAI(){syncGenerate();
+ $('aiBadge').className=ai.connected?'badge-live':'badge-off';$('aiBadge').textContent=ai.connected?'Live model':'AI not connected';
+ $('aiStatusTop').textContent=aiLabel();
+ $('aiMeta').textContent=ai.connected?'Every result below comes from a live request to '+ai.provider+' using '+(ai.model||'the default model')+'. Your original notes are never modified by the model.':(ai.reason||'');
+ const vis=$('vislist');vis.replaceChildren();
+ const vcol=el('div'),hcol=el('div');vcol.append(el('div','label','Visible · sets the theme'));hcol.append(el('div','label','Folded · background evidence'));
+ const vchips=el('div','chips'),hchips=el('div','chips');visibleIdx().forEach(i=>vchips.append(chip(fid(i))));hiddenIdx().forEach(i=>hchips.append(chip(fid(i),{hidden:true})));
+ if(!hiddenIdx().length)hchips.append(el('span','meta','Nothing folded yet'));vcol.append(vchips);hcol.append(hchips);vis.append(vcol,hcol);
+ const st=$('aiStatus');st.replaceChildren();
+ if(busy.abstract){const p=el('p','meta');p.append(el('span','spinner'),document.createTextNode('Generating abstraction · live request to '+(ai.provider||'the model')+'…'));st.append(p)}
+ if(lastError.abstract){const d=el('div','error',lastError.abstract);if(ai.connected&&['fold','abstract'].includes(state.phase)&&state.order.length&&state.order.length<4){const b=el('button','small','Retry');b.style.marginLeft='8px';b.onclick=generate;d.append(b)}st.append(d)}
+ const body=$('aiBody');body.replaceChildren();
+ const acc=accepted(),show=current();
+ if(!show){body.append(el('p','meta',ai.connected?'Fold one to three fragments, then press “Generate abstraction”.':'Connect a model to generate abstractions. Folding, recall and export still work without it.'));if(state.phase==='abstract'){const back=el('button','small',busy.abstract?'Cancel and go back to folding':'Back to folding');back.onclick=()=>{abortAll();state.phase='fold';persist();render();say('Request cancelled. Change the fold, then generate again.')};body.append(back)}return}
+ const card=el('div','card'+(acc&&acc.version===show.version?' accepted':''));
+ const v=el('div','version','v'+show.version+' · '+(show.source==='edited'?'edited by you':show.source==='ai-revised'?'model revision after unfolding '+show.revisedAfter:'proposed by the model')+(acc&&acc.version===show.version?' · accepted':''));card.append(v);
+ if(state.editing){const ta=el('textarea');ta.id='absEdit';ta.maxLength=400;ta.value=show.text;card.append(ta);const row=el('div','actions tight');const s=el('button','primary','Save edited version');s.onclick=saveEdit;const c=el('button',null,'Cancel');c.onclick=()=>{state.editing=false;render()};row.append(s,c);card.append(row)}
+ else{card.append(el('h4',null,show.text))}
+ const d=show.data;
+ if(d){
+  card.append(el('div','label','Supporting fragments'));const ch=el('div','chips');(d.supporting_fragment_ids||[]).forEach(id=>ch.append(chip(id,{hidden:folded(fidx(id))})));card.append(ch);
+  card.append(el('div','label','Foregrounded meaning'));card.append(el('p',null,d.foregrounded_meaning));
+  card.append(el('div','label','Omitted context'));if(d.omitted_context?.length){const ul=el('ul');d.omitted_context.forEach(o=>{const li=el('li');li.append(chip(o.fragment_id,{hidden:folded(fidx(o.fragment_id))}),document.createTextNode(' '+o.detail+' '),el('em',null,'Why it matters: '+o.why_it_matters));ul.append(li)});card.append(ul)}else card.append(el('p','meta','The model reported nothing relevant was omitted.'));
+  card.append(el('div','label','Uncertainty'));card.append(el('p',null,d.uncertainty));
+  card.append(el('div','label','Reflection question'));card.append(el('p',null,d.reflection_question));
+ }else if(show.source==='edited')card.append(el('p','meta','Edited text. Sources, omitted context and uncertainty refer to the version it was edited from (v'+show.editedFrom+').'));
+ card.append(el('p','meta',metaLine(show)+(show.hiddenIds?' · folded at the time: '+(show.hiddenIds.join(', ')||'none'):'')));
+ if(!state.editing&&mode==='manual'){const row=el('div','actions tight');
+  if(!(acc&&acc.version===show.version)){const a=el('button','primary','Accept');a.onclick=()=>acceptAbstraction(show.version);row.append(a)}
+  const e=el('button',null,'Edit');e.onclick=()=>{state.editing=true;render()};row.append(e);
+  if(['fold','abstract'].includes(state.phase)){const r=el('button',null,'Regenerate');r.disabled=busy.abstract||!ai.connected;r.onclick=generate;row.append(r);const back=el('button',null,'Back to folding');back.onclick=()=>{abortAll();state.phase='fold';persist();render();say('Change the fold, then generate again. Earlier versions are kept.')};if(state.phase==='abstract')row.append(back)}
+  card.append(row)}
+ body.append(card);
+ if(state.abstractions.length>1){const h=el('details');const sm=el('summary','meta','Version history ('+state.abstractions.length+')');h.append(sm);const ul=el('ul');ul.style.fontSize='12px';[...state.abstractions].reverse().forEach(a=>{const li=el('li');li.textContent='v'+a.version+' · '+a.source+(acc&&acc.version===a.version?' · accepted':'')+' — '+a.text;if(!(acc&&acc.version===a.version)&&mode==='manual'){const b=el('button','small','Accept this');b.style.marginLeft='6px';b.style.padding='3px 7px';b.onclick=()=>acceptAbstraction(a.version);li.append(document.createTextNode(' '),b)}ul.append(li)});h.append(ul);body.append(h)}
+ renderReconnect();renderApply();
+}
+function renderReconnect(){const box=$('reconnectBody');box.replaceChildren();if($('reconnectSection').classList.contains('hidden'))return;
+ const acc=accepted();const revealedIdx=state.order.slice(state.order.length-state.revealed).reverse(); // most recent first
+ if(!acc){box.append(el('p','meta','Accept an abstraction before reconnecting.'));return}
+ revealedIdx.forEach(i=>{const r=state.reconnections.find(x=>x.fragmentIndex===i);const card=el('div','card');const head=el('div','version');head.append(document.createTextNode('Revealed · '));head.append(chip(fid(i)));card.append(head);card.append(el('p',null,state.parts[i]));
+  if(busy.reconnect&&reconnectTarget===i){const p=el('p','meta');p.append(el('span','spinner'),document.createTextNode('Asking the model…'));card.append(p)}
+  if(r){const rel=el('span','relation '+r.result.relation,r.result.relation.replace('_',' '));const lab=el('div','label','How it relates to v'+r.abstractionVersion);lab.append(rel);card.append(lab);card.append(el('p',null,r.result.what_it_adds));
+   if(r.result.revised_abstraction){card.append(el('div','label','Suggested revision'));card.append(el('p',null,r.result.revised_abstraction));if(mode==='manual'&&!(state.abstractions.some(a=>a.text===r.result.revised_abstraction))){const b=el('button','small','Adopt revised abstraction');b.onclick=()=>adoptRevision(i);card.append(b)}}
+   const ch=el('div','chips');(r.result.source_ids||[]).forEach(id=>ch.append(chip(id,{hidden:folded(fidx(id))})));card.append(el('div','label','Sources'));card.append(ch);card.append(el('p','meta',metaLine(r)))}
+  if(mode==='manual'&&!busy.reconnect){const b=el('button',r?'small':'primary small',r?'Ask again':'Ask how '+fid(i)+' changes the abstraction');b.disabled=!ai.connected;b.onclick=()=>reconnect(i);const row=el('div','actions tight');row.append(b);card.append(row)}
+  box.append(card)});
+ if(lastError.reconnect)box.append(el('div','error',lastError.reconnect));
+}
+function renderApply(){const box=$('applyBody');box.replaceChildren();if($('reflectSection').classList.contains('hidden'))return;
+ if(busy.apply){const p=el('p','meta');p.append(el('span','spinner'),document.createTextNode('Generating the next-experiment question…'));box.append(p)}
+ if(lastError.apply)box.append(el('div','error',lastError.apply));
+ const q=state.nextQuestion;if(!q)return;const card=el('div','card');card.append(el('div','version','Next experiment · one question'));card.append(el('h4',null,q.result.question));card.append(el('p',null,q.result.rationale));const ch=el('div','chips');(q.result.source_ids||[]).forEach(id=>ch.append(chip(id)));card.append(el('div','label','Grounded in'));card.append(ch);card.append(el('p','meta',metaLine(q)+' · based on abstraction v'+q.abstractionVersion));box.append(card)}
+function row(box,label,text){const p=document.createElement('div');p.className='source';const a=document.createElement('strong'),q=document.createElement('div');a.textContent=label;q.className='quote';q.textContent=text;p.append(a,q);box.append(p)}
+function renderComparison(){const box=$('comparison');box.replaceChildren();box.classList.toggle('hidden',!state.compared);if(!state.compared)return;const h=document.createElement('h3');h.textContent='Put the accounts side by side';box.append(h);const acc=accepted();if(acc)row(box,'ACCEPTED ABSTRACTION / v'+acc.version+' ('+acc.source+')',acc.text);row(box,'BEFORE OPENING / YOUR RECOLLECTION',state.recall);row(box,'ORIGINAL RECORD / EXACT QUOTES',state.parts.map((t,i)=>fid(i)+'. '+t).join('\n'));row(box,'AFTER OPENING / YOUR NEXT ACTION',state.now);if(state.nextQuestion)row(box,'MODEL / NEXT-EXPERIMENT QUESTION',state.nextQuestion.result.question)}
+function renderConnection(){const b=$('connection');b.replaceChildren();b.classList.toggle('hidden',state.phase!=='combine');if(state.phase!=='combine')return;if(state.chosen.length<2){row(b,'SELECT TWO FRAGMENTS','Which two details could help with your next task?');return}for(const i of state.chosen)row(b,'FRAGMENT '+fid(i),state.parts[i]);row(b,'CONNECTION PROMPT (SCRIPTED, NOT AI)',cases[selected].bridge);if(state.now)row(b,'YOUR NEXT ACTION',state.now)}
+function beginMotion(){if(mode==='manual'){moving=true;later(()=>{moving=false;render()},1450)}}
+function fold(i){if(moving||state.phase!=='fold'||!Number.isInteger(i)||i<0||i>3||state.order.includes(i))return;abortAll();beginMotion();state.order.push(i);persist();render();say(fid(i)+' folded. Its original text is preserved and becomes background evidence.'+(state.order.length===4?' Undo one fold to keep a foreground.':''))}
+function undoFold(){if(moving||state.phase!=='fold'||!state.order.length)return;abortAll();beginMotion();const i=state.order.pop();persist();render();say(fid(i)+' unfolded again. It is visible once more.')}
+function unfold(){if(moving||!['stored','unfold'].includes(state.phase)||!state.recall.trim()||state.revealed>=state.order.length)return;abortAll();beginMotion();state.revealed++;const i=state.order[state.order.length-state.revealed];state.phase=state.revealed===state.order.length?'reflect':'unfold';persist();render();say(fid(i)+' revealed. Ask the model how it qualifies the abstraction, or keep unfolding.')}
+function combine(){if(state.revealed!==state.order.length)return;state.phase='combine';if(!state.chosen.length)state.chosen=[...cases[selected].pair];persist();render();say('Suggested pair selected. Tap any fragment to change the connection.')}
+function replay(){if(state.revealed!==state.order.length||!state.order.length)return;cancel();abortAll();mode='replay';state.phase='replay';const n0=state.order.length;state.revealed=n0;render();say('Replaying your original sequence.');for(let n=1;n<=n0;n++)later(()=>{state.revealed=n0-n;render();say('Replay '+n+'/'+n0+': '+fid(state.order[n-1]))},n*1700);later(()=>{mode='manual';state.phase='reflect';state.revealed=n0;persist();render();say('Replay complete. Your notes are unchanged.')},n0*1700+1900)}
+// Demo: resets this scenario, folds two fragments with the real animation, then requests a live abstraction.
+function demo(){if(mode==='auto'){cancel();mode='manual';render();say('Demo stopped.');return}
+ if(state.order.length||state.abstractions.length){if(!confirm('The demo resets this scenario’s folds and AI versions (original notes are restored to the sample). Continue?'))return}
+ cancel();abortAll();state=fresh(selected);mode='auto';render();say('Demo: record the experience, then fold two fragments away.');
+ const folds=cases[selected].demoFolds;folds.forEach((v,i)=>later(()=>{mode='manual';fold(v);mode='auto';render()},1500+i*2300));
+ later(()=>{mode='manual';render();say('Demo: '+folds.map(fid).join(' and ')+' are folded. Requesting a live abstraction…');generate()},1500+folds.length*2300+300)}
+$('next').onclick=()=>{const i=[0,1,2,3].find(i=>!state.order.includes(i));if(i!==undefined)foldEvents.emit({type:'fold',fragmentId:fid(i),source:'click'})};
+$('undo').onclick=undoFold;$('generate').onclick=generate;$('unfold').onclick=()=>foldEvents.emit({type:'unfold',fragmentId:fid(state.order[state.order.length-1-state.revealed]),source:'click'});$('replay').onclick=replay;$('combine').onclick=combine;$('play').onclick=demo;$('apply').onclick=applyNext;
+$('focus').oninput=()=>{abortAll();state.focus=$('focus').value;persist();renderAI()};
+$('recall').oninput=()=>{state.recall=$('recall').value;$('unfold').disabled=moving||!state.recall.trim()||state.revealed>=state.order.length;persist()};
+$('sampleRecall').onclick=()=>{state.recall=cases[selected].recall;persist();render()};
+$('sampleNow').onclick=()=>{state.now=cases[selected].now;state.compared=false;persist();render()};
+$('now').oninput=()=>{state.now=$('now').value;state.compared=false;$('compare').disabled=!state.now.trim();renderComparison();renderConnection();persist()};
+$('compare').onclick=()=>{if(state.revealed===state.order.length&&state.now.trim()){state.compared=true;persist();renderComparison();say('Your exact notes are shown together with the accepted abstraction.')}};
+$('scenario').onchange=e=>{load(e.target.value);say('Scenario loaded. Each scenario keeps its own notes and AI versions.')};
+$('reset').onclick=()=>{if(confirm('Reset your notes, fold order and AI versions for this scenario?')){cancel();abortAll();mode='manual';state=fresh(selected);persist();render();say('This scenario has been reset.')}};
+$('export').onclick=()=>{const payload={version:3,scenario:selected,exportedAt:new Date().toISOString(),aiMode:ai.connected?'live inference via local server ('+aiLabel()+'); no credentials included':'AI not connected during this session',fragments:state.parts.map((t,i)=>({id:fid(i),label:cases[selected].labels[i],text:t})),focus:state.focus,foldOrder:state.order.map(fid),revealed:state.revealed,phase:state.phase,recollection:state.recall,reflection:state.now,abstractions:state.abstractions,acceptedVersion:state.acceptedVersion,reconnections:state.reconnections.map(r=>({fragmentId:fid(r.fragmentIndex),...r})),nextQuestion:state.nextQuestion};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='fold-recall-'+selected+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Original notes, fold order, recollection and all AI versions were exported.')};
+$('view').onclick=()=>{const top=$('paper').classList.toggle('top-view');$('view').setAttribute('aria-pressed',String(top));$('view').textContent=top?'Angled view':'Top view'};
+load('experiment');fetchStatus();setInterval(fetchStatus,30000);
+</script></html>

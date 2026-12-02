@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import express from 'express';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {createStudioRouter} from '../lib/studio-router.js';
+
+async function fixture(provider){
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'fold-test-'));
+ const app=express();app.use(express.json({limit:'4mb'}));app.use('/api/studio',createStudioRouter(provider,dir));
+ const server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
+ const url=`http://127.0.0.1:${server.address().port}/api/studio`;
+ async function req(route,body,headers={}){const r=await fetch(url+route,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});return{status:r.status,data:await r.json()};}
+ async function patch(id,body){const r=await fetch(url+'/records/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return{status:r.status,data:await r.json()};}
+ return{req,patch,dir,url,close:async()=>{server.closeAllConnections();await new Promise(r=>server.close(r));fs.rmSync(dir,{recursive:true,force:true});}};
+}
+function good(){return{output:{title:'One variable at a time',summary:'Separate the effects of each change before choosing a design.',observations:[{text:'The design has several constraints.',source_ids:['F1']}],suggestions:[{text:'Try one change.',source_ids:['F1']}],question:'Which change helps?',uncertainty:'A single test cannot isolate the cause.',next_fragment_id:null},meta:{model:'TEST DOUBLE',live:false,durationMs:1}};}
+test('event authentication, deduplication, immutable export and atomic failed edits',async()=>{
+ const f=await fixture({runStructured:async()=>good()});
+ try{
+  let {data:s}=await f.req('/records',{demo:true});await f.patch(s.id,{autoAi:false});
+  const route='/records/'+s.id,headers={'X-Fold-Token':s.eventToken};
+  assert.equal((await f.req(route+'/events',{type:'fold',fragmentId:'F1'})).status,403);
+  assert.equal((await f.req(route+'/events',{type:'fold',fragmentId:'F99'},headers)).status,400);
+  await f.req(route+'/events',{eventId:'same-event',type:'fold',fragmentId:'F1'},headers);
+  const duplicate=await f.req(route+'/events',{eventId:'same-event',type:'fold',fragmentId:'F1'},headers);assert.equal(duplicate.data.receipt.duplicate,true);
+  assert.equal((await f.patch(s.id,{title:'must not save',question:'changed locked question'})).status,400);
+  s=(await f.req(route)).data;assert.notEqual(s.title,'must not save');
+  const exported=(await f.req(route+'/export')).data;assert.equal(exported.eventToken,undefined);assert.equal(exported.original.fragments[0].front,s.fragments[0].front);
+  const fromDisk=JSON.parse(fs.readFileSync(path.join(f.dir,s.id+'.json'),'utf8'));assert.equal(fromDisk.events.length,1);
+ }finally{await f.close();}
+});
+test('late model output is marked stale and cannot be accepted',async()=>{
+ let finish;const f=await fixture({runStructured:()=>new Promise(r=>finish=r)});
+ try{
+  const {data:s}=await f.req('/records',{demo:true});await f.patch(s.id,{autoAi:false});const route='/records/'+s.id;
+  const pending=f.req(route+'/ai/abstract',{});
+  while(!finish)await new Promise(r=>setTimeout(r,10));
+  assert.equal((await f.req(route+'/ai/abstract',{})).status,409);
+  await f.req(route+'/events',{type:'fold',fragmentId:'F1'},{'X-Fold-Token':s.eventToken});finish(good());
+  const r=await pending;assert.equal(r.data.stale,true);
+  assert.equal((await f.req(route+'/results/'+r.data.id+'/review',{review:'accepted'})).status,409);
+ }finally{await f.close();}
+});
+test('study stage guard is enforced by the backend even for direct calls',async()=>{
+ let calls=0;const f=await fixture({runStructured:async()=>{calls++;return good();}});
+ try{
+  const {data:s}=await f.req('/records',{demo:true,mode:'study'});const route='/records/'+s.id;
+  for(const kind of ['abstract','compare','cue','combine','reflect','study','chat'])assert.equal((await f.req(route+'/ai/'+kind,{})).status,409);
+  assert.equal(calls,0);assert.equal((await f.patch(s.id,{mode:'fold'})).status,400);
+ }finally{await f.close();}
+});
+test('photo validation rejects forged mime bytes',async()=>{
+ const f=await fixture({runStructured:async()=>good()});try{
+  const {data:s}=await f.req('/records',{demo:true});const r=await f.req('/records/'+s.id+'/photos',{name:'bad.jpg',stage:'S1',mime:'image/jpeg',data:Buffer.from('not a jpeg').toString('base64')});assert.equal(r.status,400);
+ }finally{await f.close();}
+});

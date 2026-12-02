@@ -1,0 +1,22 @@
+{
+  "name": "fold-recall",
+  "version": "0.4.0",
+  "description": "Fold / Recall \u2014 tangible memory abstraction with live Claude inference",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.319",
+    "@anthropic-ai/sdk": "^1.6.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

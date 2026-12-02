@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="840" viewBox="0 0 920 840">
+<rect width="920" height="840" fill="#f7f3ec"/>
+<g fill="#302c36" font-family="Arial,sans-serif"><text x="60" y="62" font-size="28">Traditional fortune teller · crease pattern</text><text x="60" y="94" font-size="16" fill="#706878">Square sheet · two opposite-side corner folds · four finger pockets</text></g>
+<g transform="translate(200,132)">
+<rect width="520" height="520" fill="#fffdf7" stroke="#4a4352" stroke-width="2"/>
+<g stroke="#ada1b7" stroke-dasharray="6 5" fill="none"><path d="M130 0V520M260 0V520M390 0V520M0 130H520M0 260H520M0 390H520"/></g>
+<g stroke="#9475ab" fill="none" stroke-width="1.6"><path d="M0 0L520 520M520 0L0 520M260 0L520 260L260 520L0 260Z"/></g>
+<g fill="#9475ab"><circle cx="260" cy="260" r="4"/><circle cx="130" cy="130" r="3"/><circle cx="390" cy="130" r="3"/><circle cx="130" cy="390" r="3"/><circle cx="390" cy="390" r="3"/></g>
+</g>
+<g fill="#403949" font-family="Arial,sans-serif" font-size="18"><text x="60" y="709">1 · Bring all four corners to the center.</text><text x="60" y="745">2 · Turn over. Bring the new corners to the center.</text><text x="60" y="781">3 · Crease across both axes, then open the four finger pockets.</text></g>
+<text x="60" y="820" font-family="Arial,sans-serif" font-size="13" fill="#78707f">Redrawn construction guide · Traditional model · See linked Scholastic and Origami Resource Center instructions.</text>
+</svg>
