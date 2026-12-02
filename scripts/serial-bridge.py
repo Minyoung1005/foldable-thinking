@@ -12,6 +12,7 @@ def main():
     parser.add_argument('--record',required=True)
     parser.add_argument('--device',help='USB serial path; omit to read stdin')
     parser.add_argument('--baud',type=int,default=115200)
+    parser.add_argument('--conductivity',action='store_true',help='Forward raw wire-pair readings to the configured sensor adapter')
     args=parser.parse_args()
     token=os.environ.get('FOLD_EVENT_TOKEN')
     if not token: parser.error('Set FOLD_EVENT_TOKEN to the token shown in Connect an input.')
@@ -26,7 +27,7 @@ def main():
         termios.tcsetattr(fd,termios.TCSANOW,attrs)
         source=os.fdopen(fd,'rb',buffering=0)
     else: source=sys.stdin.buffer
-    endpoint=args.url.rstrip('/')+'/api/studio/records/'+args.record+'/events'
+    endpoint=args.url.rstrip('/')+'/api/studio/records/'+args.record+('/sensor/samples' if args.conductivity else '/events')
     print('Listening for fold events. Ctrl-C to stop.',file=sys.stderr)
     while True:
         line=source.readline(4097)
@@ -38,14 +39,15 @@ def main():
             event=json.loads(line)
             if not isinstance(event,dict):raise ValueError('Event must be an object.')
             event.setdefault('source','arduino' if args.device else 'stdin-simulator')
+            if args.conductivity:event.setdefault('sampleId',str(uuid.uuid4()))
             event.setdefault('eventId',str(uuid.uuid4()))
             if not isinstance(event['eventId'],str):raise ValueError('eventId must be a string.')
-            payload=json.dumps(event).encode()
+            payload=json.dumps({'samples':[event]} if args.conductivity else event).encode()
             for attempt in range(3):
                 try:
                     req=urllib.request.Request(endpoint,data=payload,headers={'Content-Type':'application/json','X-Fold-Token':token},method='POST')
                     with urllib.request.urlopen(req,timeout=10) as response: receipt=json.load(response)['receipt']
-                    print(json.dumps({'eventId':event['eventId'],'accepted':True,'duplicate':receipt['duplicate']}),flush=True)
+                    print(json.dumps({'eventId':event['eventId'],'accepted':True,'duplicate':receipt.get('duplicate',receipt.get('duplicates',0)>0)}),flush=True)
                     break
                 except urllib.error.HTTPError as exc:
                     if exc.code<500:

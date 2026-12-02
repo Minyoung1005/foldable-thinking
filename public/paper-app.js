@@ -81,7 +81,7 @@ function render(){
  if(!state)return;$('read-source').hidden=!hasSourceInk(state.paper?.template);scene.update(state,selected,chosen);$('record-name').textContent=state.title;
  const pattern=state.paper?.template??(state.fragments.length===4?'diagonal':'accordion');$('template-name').textContent=modelNames[pattern];
  $('question-button').textContent=state.question||'What are you thinking about?';$('question-button').title=state.question||'Add your open question';
- $('advanced').href='/advanced.html#'+state.id;$('input-link').href='/advanced.html#'+state.id;$('history-link').href='/advanced.html#'+state.id;
+ $('advanced').href='/advanced.html#'+state.id;$('input-link').href='/inputs.html#'+state.id;$('history-link').href='/advanced.html#'+state.id;
  $('panel-strip').innerHTML=state.fragments.map(f=>`<button data-panel="${f.id}" class="${f.id===selected?'active':''} ${chosen.has(f.id)?'chosen':''}" aria-label="Select panel ${f.id}" aria-pressed="${f.id===selected}">${f.id}${state.foldedIds.includes(f.id)?'<span class="folded-indicator"></span>':''}</button>`).join('');
  $('selected-label').textContent=selected;$('selection-bar').hidden=tool==='connect';$('connect-bar').hidden=tool!=='connect';$('connect-count').textContent=chosen.size?Array.from(chosen).join(' + '):'Choose two panels';$('join').disabled=chosen.size<2||!canEvent('contact');
  const a=state.angles[selected]??(state.foldedIds.includes(selected)?0:180);$('fold-angle').value=a;$('angle-value').textContent=a+'°';$('fold-angle').disabled=!canEvent('angle');$('fold-selected').textContent=a<90?'Unfold':'Fold';$('fold-selected').disabled=!canEvent(a<90?'unfold':'fold');$('fold-direction').disabled=!canEvent('angle');
@@ -96,7 +96,7 @@ function render(){
  $('sequence').innerHTML=state.recordedSequence.length?state.recordedSequence.map((id,i)=>`<span class="${state.mode==='replay'&&i<matched?'replayed':''}">${id}</span>`).join(''):'<small>Your first fold starts a path.</small>';
  if(state.mode==='replay'&&matched<state.replaySequence.length)$('sequence').innerHTML+='<span class="wrong">Different path</span>';
  const busy=state.ai.status==='running',hasWords=hasSourceInk(pattern)||state.fragments.some(f=>f.front||f.back)||Object.values(state.ink??{}).some(s=>Object.values(s).some(i=>i.strokes.length));
- $('ask-ai').disabled=busy||!provider?.connected||!hasWords||(state.mode==='combine'&&!state.groups.length)||(state.mode==='study'&&state.stage!=='S6');$('next-question').disabled=busy||state.mode==='study'||!provider?.connected||!hasWords;
+ $('ask-ai').disabled=busy||!provider?.connected||!hasWords||(state.mode==='combine'&&!state.groups.length&&!Object.values(state.sensor?.pairs??{}).some(p=>p.contact===true))||(state.mode==='study'&&state.stage!=='S6');$('next-question').disabled=busy||state.mode==='study'||!provider?.connected||!hasWords;
  document.body.classList.toggle('ai-operating',busy);
  $('context-hint').classList.toggle('ai-message',busy||(playbackActive()&&['AI is reading this paper…','AI response ready','Read the live interpretation'].includes(playbackPhase)));
  if(busy)$('context-hint').textContent='AI · Reading this arrangement…';

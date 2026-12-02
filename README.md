@@ -39,6 +39,12 @@ The **Scenarios** menu plays authored demonstrations with live model calls. The 
 
 The default is a single-user localhost app. For a shared demonstration, enable password-protected shared mode: each browser gets a signed session and separate records, with provider-level request limits. [Deployment and Docker instructions](deploy/README.md). Do not expose the default local mode as a public server.
 
+## Conductivity workbench
+
+Open **Settings → Sensor inputs & replay**, or `/inputs.html`. Create a synthetic 4×3 paper to test contact events, or configure a recorded/live input with wire-to-panel/side mappings and measured thresholds. CSV replay and browser Arduino USB serial input feed the same backend adapter. Input source, raw readings and contact transitions are preserved in exports; electrical contacts do not pretend to measure 3D angles or visibility. [Input format and integration instructions](scripts/README.md#conductivity-input-december-1-meeting).
+
+The 4×3 cut-and-hinge rig is provisional, with equal cells. It is not the team's final sculpture or a fabrication template. Hardware validation and actual wiring/calibration remain pending.
+
 ## Study workflow
 
 Create a separate Study record in **Study & details**. AI is blocked during S1-S5; S6 performs paper analysis, and S7 runs an independent question-only chatbot. The initial writing, folding and waiting period are not replaced by a scenario video. Export records to retain the question, notes, event history, model metadata and interpretations.

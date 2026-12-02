@@ -56,3 +56,18 @@ test('photo validation rejects forged mime bytes',async()=>{
   const {data:s}=await f.req('/records',{demo:true});const r=await f.req('/records/'+s.id+'/photos',{name:'bad.jpg',stage:'S1',mime:'image/jpeg',data:Buffer.from('not a jpeg').toString('base64')});assert.equal(r.status,400);
  }finally{await f.close();}
 });
+
+test('sensor API authenticates, persists raw evidence, rejects an invalid batch atomically and scopes readings',async()=>{
+ const f=await fixture({runStructured:async()=>good()});try{
+  const {data:s}=await f.req('/records',{template:'grid-4x3',demo:true});await f.patch(s.id,{autoAi:false});const route='/records/'+s.id,headers={'X-Fold-Token':s.eventToken};
+  const config={source:'synthetic',wires:[{id:'A',panelId:'F2',side:'front'},{id:'B',panelId:'F3',side:'back'}],pairs:[{wireIds:['A','B'],closedWhen:'higher',closeThreshold:600,openThreshold:300}],minSamples:3,debounceMs:100};
+  assert.equal((await f.req(route+'/sensor/config',config)).status,403);assert.equal((await f.req(route+'/sensor/config',config,headers)).status,200);
+  const samples=[0,50,100].map((atMs,i)=>({sampleId:'sample-'+i,wireIds:['A','B'],value:750,atMs}));
+  assert.equal((await f.req(route+'/sensor/samples',{samples:[samples[0],{...samples[1],wireIds:['A','X']}]},headers)).status,400);
+  assert.equal((await f.req(route)).data.sensor.sampleCount,0);
+  const accepted=await f.req(route+'/sensor/samples',{samples},headers);assert.equal(accepted.status,200);assert.equal(accepted.data.receipt.transitions.length,1);assert.equal(accepted.data.record.sensor.samples,undefined);assert.equal(accepted.data.record.original.fragments.length,12);
+  assert.equal((await f.req(route+'/sensor/samples',{samples},headers)).data.receipt.duplicates,3);
+  const exported=(await f.req(route+'/export')).data;assert.equal(exported.sensor.samples.length,3);assert.equal(exported.sensor.config.source,'synthetic');assert.equal(exported.eventToken,undefined);
+  assert.equal((await f.req(route+'/sensor/config',config,headers)).status,400);
+ }finally{await f.close();}
+});

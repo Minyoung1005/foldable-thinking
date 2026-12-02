@@ -4,6 +4,15 @@ import {eleanorModel} from './eleanor-pattern.js';
 import {paperCatalog} from './paper-catalog.js';
 export const modelNames=Object.fromEntries(Object.entries(paperCatalog).map(([k,v])=>[k,v.name]));
 export function paperModel(template='diagonal',count=4){
+ if(template==='grid-4x3'){
+  const panels=[];
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++){
+   const x=col*1.5-3,top=2.25-row*1.5,bottom=top-1.5,id='F'+(row*4+col+1);
+   const hinge=col?[[x,top],[x,bottom]]:[[x,top],[x+1.5,top]];
+   panels.push({id,fixed:row===0&&col===0,parent:col?'F'+(row*4+col):row?'F'+((row-1)*4+1):null,hinge,points:[[x,bottom],[x+1.5,bottom],[x+1.5,top],[x,top]],defaultDirection:col%2?-1:1});
+  }
+  return {base:[],panels,sourceBounds:{minX:-3,maxX:3,minY:-2.25,maxY:2.25}};
+ }
  if(template.endsWith('-blank'))return {...paperModel(paperCatalog[template].sourceTemplate,count),cleanSurface:true};
  if(template==='eleanor-original')return eleanorModel();
  if(template==='rebecca-original'){

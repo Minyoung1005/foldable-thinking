@@ -18,7 +18,8 @@ export const blankTemplates=originalTemplates.map(key=>key.replace('-original','
 for(const key of blankTemplates){const sourceTemplate=key.replace('-blank','-original'),original=paperCatalog[sourceTemplate];paperCatalog[key]={...original,source:undefined,sourceTemplate,cleanSurface:true,name:original.owner+' · Blank prototype',subtitle:'New paper · reconstructed folds',presets:original.presets.map(p=>({...p,name:p.name.replace('original sketch','panels')}))};}
 paperCatalog['linda-blank'].name='Linda · Blank legacy model';
 paperCatalog['linda-blank'].subtitle='Legacy 10-panel interaction example';
-export const prototypeTemplates=[...originalTemplates,...blankTemplates,...toyTemplates];
+paperCatalog['grid-4x3']={name:'4×3 · Provisional grid',owner:'4×3 grid',subtitle:'12 cells · provisional cut-and-hinge rig',count:12,fixed:['F1'],reference:'/references/grid-4x3.svg',note:'Four columns × three rows. F1–F12 run left-to-right, top-to-bottom. Equal cell dimensions and the cut-and-hinge tree are provisional simulator choices, not the final measured team sculpture. Row boundaries beyond the first column are cut in this rig; use contact signals separately from angle or visibility. Final cuts, writing and wire placement await the physical designs.',presets:[{name:'Synthetic pleats',angles:[180,85,85,85,120,85,85,85,120,85,85,85]}]};
+export const prototypeTemplates=[...originalTemplates,'grid-4x3',...blankTemplates,...toyTemplates];
 export function validatePaperPanels(template,fragments){
  const spec=paperCatalog[template];if(!spec)throw Error('Unknown paper template.');
  if(spec.count&&fragments.length!==spec.count)throw Error(`This paper uses ${spec.count} note panels.`);

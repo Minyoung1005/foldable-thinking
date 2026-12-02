@@ -56,3 +56,31 @@ The original-photo variants use separate template keys (`*-original`) and panel 
 
 
 Clean `eleanor-blank`, `rebecca-blank`, `linda-blank` and `haoran-blank` templates use exactly the corresponding `*-original` panel map and event contract above, without inheriting original image content. These are available in New paper → Blank papers & toy examples.
+
+## Conductivity input (December 1 meeting)
+
+Open **Settings → Sensor inputs & replay** in the paper studio, or `/inputs.html#RECORD_ID`.
+
+- **Synthetic:** a new 4×3 test paper, with explicit example wire maps and thresholds. Touch/release buttons generate labelled synthetic readings. These values are not Eleanor's calibration.
+- **Recorded:** configure your actual wire IDs and sides, then load CSV exported from Excel. Required header: `at_ms,wire_1,wire_2,conductivity`. Sort by sample timestamp. Up to 1,000 rows per upload, 30-second maximum gap. Playback follows timestamps as network latency permits; raw timestamps are preserved. Use a new paper for another recording or a clock reset.
+- **Live:** set `source: "live"` in the wiring configuration and connect Arduino with the browser's **Connect Arduino** button (Web Serial in supported Chrome/Edge, HTTPS or localhost, 115200 baud). The browser keeps its authenticated workspace. Hardware and calibration are not yet validated. A stream silent for five seconds is treated as stale, not as an open circuit.
+
+Example NDJSON wire reading (one per line):
+
+```json
+{"sampleId":"frame-101-pair-1","atMs":1234,"wireIds":["W1","W2"],"value":735}
+```
+
+`atMs` is a nonnegative acquisition timestamp in milliseconds, strictly increasing per pair. `value` is raw conductivity, not an angle. Sample IDs must remain the same when retrying a failed send. Only configured pairs are accepted. Each pair has independently configurable higher/lower polarity and hysteresis thresholds. Stable changes need the configured sample count and elapsed debounce time. Do not infer a disconnected face's angle from absence of contact.
+
+For the **local, single-user server**, after configuring the record in the browser:
+
+```sh
+FOLD_EVENT_TOKEN=YOUR_RECORD_TOKEN python3 scripts/serial-bridge.py --conductivity --record RECORD_ID --device /dev/ttyACM0
+```
+
+On macOS choose the actual `/dev/cu.*` device. The terminal bridge is local-mode only; use browser Web Serial for the password-protected shared demo so the correct browser session is retained. Never publish your token.
+
+Raw samples (up to 5,000 per record), input source, wire/side map, thresholds and contact transitions are retained in the full paper export. Only summaries travel in ordinary UI refreshes. Changing wiring/source after recording requires a new paper. Electrical contacts feed abstraction/combination evidence and do not fabricate a geometric fold, hide notes, or advance the recorded fold sequence. Final physical sequences and sculpture mapping remain pending.
+
+The new 4×3 simulator rig uses equal cells and provisional cuts; see its reference diagram. It is not a measured fabrication template. Existing member and toy templates are preserved.
