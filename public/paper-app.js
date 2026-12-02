@@ -103,7 +103,7 @@ function render(){
  if(busy)$('context-hint').textContent='AI · Reading this arrangement…';
  $('ai-status').classList.toggle('loading',busy);
  $('ai-status').textContent=busy?'Reading your paper…':state.ai.status==='error'?state.ai.error:state.mode==='study'?'AI joins at Stage S6.':!provider?.connected?'AI connection unavailable. Your paper still works.':'';
- const r=state.results.at(-1),signature=JSON.stringify([r?.id,r?.review,r?.editedText,state.revision,state.mode,playbackActive()]);
+ const r=state.results.at(-1),signature=JSON.stringify([r?.id,r?.review,r?.editedText,r?.stale,state.revision,state.mode,playbackActive()]);
  $('ai-content').classList.toggle('has-result',!!r);
  $('ai-content').setAttribute('aria-busy',String(busy));
  if(signature!==aiSignature){aiSignature=signature;renderAI(r);}
