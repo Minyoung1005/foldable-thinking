@@ -71,3 +71,27 @@ test('sensor API authenticates, persists raw evidence, rejects an invalid batch 
   assert.equal((await f.req(route+'/sensor/config',config,headers)).status,400);
  }finally{await f.close();}
 });
+
+test('guide endpoint is authenticated and atomic; records persist setup, recovery and original history',async()=>{
+ const f=await fixture({runStructured:async request=>{const r=good();r.output.next_fragment_id=request.snapshot.replay.expected;return r;}});try{
+  const {data:s}=await f.req('/records',{template:'grid-4x3',demo:true});await f.patch(s.id,{autoAi:false});
+  const route='/records/'+s.id,headers={'X-Fold-Token':s.eventToken};
+  await f.req(route+'/events',{type:'fold',fragmentId:'F2'},headers);
+  const original=(await f.req(route)).data.guidanceRecording;
+  assert.equal((await f.req(route+'/guidance',{direction:'refold'})).status,403);
+  assert.equal((await f.req(route+'/guidance',{direction:'wrong'},headers)).status,400);
+  assert.equal((await f.req(route)).data.mode,'fold');
+  const started=await f.req(route+'/guidance',{direction:'refold'},headers);
+  assert.equal(started.data.guideView.phase,'setup');assert.deepEqual(started.data.foldedIds,['F2']);
+  await f.req(route+'/events',{type:'unfold',fragmentId:'F2'},headers);
+  await f.req(route+'/events',{type:'fold',fragmentId:'F3'},headers);
+  assert.equal((await f.req(route)).data.guideView.nextAction.label,'Unfold F3');
+  const ai=await f.req(route+'/ai/cue',{});assert.equal(ai.status,200);assert.equal(ai.data.output.next_fragment_id,'F3');
+  await f.req(route+'/events',{type:'unfold',fragmentId:'F3'},headers);
+  await f.req(route+'/events',{type:'fold',fragmentId:'F2'},headers);
+  const exported=(await f.req(route+'/export')).data;
+  assert.deepEqual(exported.guidanceRecording,original);assert.equal(exported.guidance.index,1);
+  assert.equal(exported.guidance.attempts.filter(a=>a.accepted).length,1);
+  assert.equal((await f.req(route+'/results/'+ai.data.id+'/review',{review:'accepted'})).status,409);
+ }finally{await f.close();}
+});

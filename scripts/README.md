@@ -84,3 +84,7 @@ On macOS choose the actual `/dev/cu.*` device. The terminal bridge is local-mode
 Raw samples (up to 5,000 per record), input source, wire/side map, thresholds and contact transitions are retained in the full paper export. Only summaries travel in ordinary UI refreshes. Changing wiring/source after recording requires a new paper. Electrical contacts feed abstraction/combination evidence and do not fabricate a geometric fold, hide notes, or advance the recorded fold sequence. Final physical sequences and sculpture mapping remain pending.
 
 The new 4×3 simulator rig uses equal cells and provisional cuts; see its reference diagram. It is not a measured fabrication template. Existing member and toy templates are preserved.
+
+### Guided contact replay
+
+After recording a baseline and contact changes, start a guide with `POST /api/studio/records/:id/guidance`, header `X-Fold-Token`, and JSON `{"direction":"refold"}` or `{"direction":"unfold"}`. The response's `guideView` supplies the phase (`setup`, `active`, `recovery`, `complete`), progress, next action and missing-reading flag. Continue sending ordinary sensor samples; no separate "advance" endpoint exists. The same route guides virtual hinge events without converting contacts into angles. For live inputs, send continuously: after a five-second gap, complete a fresh stable window and restore any requested checkpoint before continuing.

@@ -16,8 +16,10 @@ function draw(){
  $('contacts').replaceChildren();const pairs=Object.values(sensor?.pairs??{});
  for(const pair of pairs){const li=document.createElement('li');const names=pair.wireIds.map(id=>{const w=config.wires.find(w=>w.id===id);return `${id} (${w.panelId} ${w.side})`;});li.textContent=`${names.join(' ↔ ')}: ${config.source==='live'&&Date.now()-Date.parse(pair.receivedAt)>5000?'STALE — awaiting readings':pair.contact===null?'not yet stable':pair.contact?'CONTACT':'separate'} · raw ${pair.value}`;$('contacts').append(li);}
  if(!pairs.length){const li=document.createElement('li');li.textContent='No readings yet.';$('contacts').append(li);}
+ const g=state.guideView;$('guide-status').textContent=g?`${g.direction} · ${g.index}/${g.total} · ${g.phase}\n${g.nextAction?.label??'Path complete'}\n${g.detail}${g.waitingForReading?' Awaiting a fresh stable reading.':''}`:'Record an initial separate state, then touch and release to capture a contact path.';
+ $('guide-cue').disabled=!g||state.ai.status==='running';for(const id of ['guide-refold','guide-unfold'])$(id).disabled=playing;
  const busy=state.ai.status==='running';$('ask').disabled=busy||!pairs.some(p=>p.contact);
- if(busy)$('ai').textContent='AI is reading the confirmed contacts…';else if(state.ai.error)$('ai').textContent=state.ai.error;else if(state.results.length){const r=state.results.at(-1);$('ai').textContent=(r.snapshot.revision!==state.revision?'Earlier contact state\n\n':'')+r.output.summary+'\n\n'+r.output.question;}
+ if(busy)$('ai').textContent='AI is reading the confirmed contacts…';else if(state.ai.error)$('ai').textContent=state.ai.error;else if(state.results.length){const r=state.results.at(-1);$('ai').textContent=((r.stale||r.snapshot.revision!==state.revision)?'Earlier contact state\n\n':'')+r.output.summary+'\n\n'+r.output.question;}
  for(const id of ['contact','separate','cycle','new-sensor','new-recording'])$(id).disabled=playing;
  $('replay').disabled=playing||!rows.length;$('stop').disabled=!playing;
 }
@@ -37,6 +39,8 @@ function action(id,fn){$(id).onclick=()=>Promise.resolve().then(()=>{if(!state&&
 action('new-sensor',()=>create('synthetic'));action('new-recording',()=>create('recorded'));action('save-config',configure);action('contact',()=>simulate(true));action('separate',()=>simulate(false));action('replay',play);
 action('cycle',async()=>{playing=true;draw();try{await simulate(true);await new Promise(r=>setTimeout(r,1200));await simulate(false);}finally{playing=false;draw();}});
 $('stop').onclick=()=>{cancel=true;clearTimeout(stopTimer);window.stopReplayWait?.();};
+for(const direction of ['refold','unfold'])action('guide-'+direction,async()=>setState(await api(base()+'/guidance','POST',{direction})));
+action('guide-cue',async()=>{await api(base()+'/ai/cue','POST',{});setState(await api(base()));});
 action('ask',async()=>{await api(base()+'/ai/combine','POST',{});setState(await api(base()));});
 $('csv').onchange=async()=>{try{const f=$('csv').files[0];if(!f)return;if(f.size>1000000)throw Error('Use a CSV under 1 MB.');rows=parseSensorCSV(await f.text(),session);$('progress').value=0;draw();notice(`${rows.length} recorded readings loaded.`);}catch(e){rows=[];draw();notice(e.message,true);}};
 $('config').value=JSON.stringify(exampleWiring,null,2);

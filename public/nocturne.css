@@ -142,3 +142,9 @@ textarea:disabled{background:#222632;color:#a7a1b2}
 .reader-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:26px}.reader-sheet{overflow:auto;max-height:72dvh;background:#fff;border-radius:8px}.reader-sheet canvas{display:block;width:min(100%,calc(70dvh * var(--sheet-ratio,1)));height:auto;object-fit:fill;margin:auto}.reader-sheet canvas.enlarged{width:200%;max-width:none}
 #reader-transcript{max-height:72dvh;overflow:auto}#reader-transcript h3{margin:0 0 8px;font:21px Georgia,serif}#reader-transcript .source-quote{font-size:18px;line-height:1.5;color:#f5effb;margin:0;padding:14px 0;border-bottom:1px solid #ffffff17}#reader-transcript .muted{font-size:12px}
 @media(max-width:700px){.reader-layout{grid-template-columns:1fr}.reader-sheet{max-height:45dvh}#reader-transcript{max-height:30dvh}.reader-controls .muted{display:none}}
+
+/* Deterministic human-action guide, separate from generated AI interpretation. */
+.guide-panel{margin:0 0 16px;padding:15px;border:1px solid #718caa66;border-radius:14px;background:#213045;color:#edf3ff}
+.guide-panel[hidden]{display:none}.guide-heading,.guide-directions{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.guide-heading strong{font-size:13px}.guide-heading span{font-size:12px;color:#b8c9df}.guide-directions button{flex:1;padding:7px 4px;font-size:12px;color:#dce6f5;background:#162232;border:1px solid #637a9844;border-radius:7px}
+.guide-directions button[aria-pressed=true]{background:#456181;color:#fff}.guide-panel>strong{display:block;font-size:18px;line-height:1.4}.guide-panel p{font-size:12px;line-height:1.5;color:#c4d3e5;margin:8px 0}.guide-panel small{display:block;font-size:10px;color:#a7bdd7;line-height:1.4;margin-top:8px}.guide-panel[data-phase=recovery]{border-color:#e6b36c;background:#403126}.guide-panel[data-phase=complete]{border-color:#7ebfa0}.guide-panel a{color:#bcd8ff;font-size:12px}

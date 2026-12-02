@@ -45,6 +45,16 @@ Open **Settings → Sensor inputs & replay**, or `/inputs.html`. Create a synthe
 
 The 4×3 cut-and-hinge rig is provisional, with equal cells. It is not the team's final sculpture or a fabrication template. Hardware validation and actual wiring/calibration remain pending.
 
+## Guided re-experience
+
+Record your first fold/unfold actions in **Find a meaning**, then choose **Retrace my folds**. **Refold path** follows that action history; **Unfold path** runs the inverse actions in reverse order. For a path that includes intermediate unfolds, its inverse can include folding again. Neither direction resets or moves the paper automatically.
+
+The guide first asks you to prepare its starting state. It advances only after the expected action is received. An unexpected action displays the correction needed to restore the last confirmed state; recovery actions do not count as progress. The blue guide is deterministic software; the purple AI response offers an optional contextual cue. Completing the path is not a memory or creativity score.
+
+The sensor workbench supports the same guide for **known contact transitions**. First record a stable separate or touching state, then change it. Unknown-to-known readings establish a baseline, not an invented action. Refold/unfold here means following/inverting contact changes, not reconstructing hinge angles. Live readings expire after five seconds; a full stable window is required after a gap. Synthetic and CSV replay retain their source labels. Never use their outcomes as hardware measurements.
+
+Original recordings and attempted/recovered actions remain in the record export. Old records with fold IDs only are labelled as legacy; ambiguous repeated-fold histories require a new recording. The existing toy scenario player and Study protocol remain separate.
+
 ## Study workflow
 
 Create a separate Study record in **Study & details**. AI is blocked during S1-S5; S6 performs paper analysis, and S7 runs an independent question-only chatbot. The initial writing, folding and waiting period are not replaced by a scenario video. Export records to retain the question, notes, event history, model metadata and interpretations.
