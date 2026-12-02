@@ -158,3 +158,5 @@ textarea:disabled{background:#222632;color:#a7a1b2}
 .final-panel .final-contact-label{padding:8px 10px;border-left:2px solid #d0a56d;color:#eed1a8;background:#c79c5a12;border-radius:0 6px 6px 0}
 
 .final-note-choice label{white-space:nowrap;flex:0 0 auto;margin:0}.final-note-choice input[type=radio]{width:16px;min-width:16px;height:16px;padding:0;margin:0;flex:0 0 16px}
+
+.header-actions #project-link{display:inline-flex;align-items:center;gap:8px;padding:9px;border-radius:8px}@media(max-width:780px){.header-actions #project-link{display:none}}

@@ -76,6 +76,14 @@ Open **Settings → Review a front photo**, **Import a front photo** in a final-
 
 The export retains original/registered images, registration coordinates, model proposals, before-notes and human-reviewed corrections. A paper edit during review makes the draft stale and blocks commitment. AI proposals never write notes directly, and transcription uses the same shared-demo quota. No back-side text is inferred. This is a user-registered planar grid, not automatic 3D reconstruction; crop resolution and handwriting can limit recognition, so review is required.
 
+## Projection and presentation
+
+Open **Project** from the studio header (or Settings → Open projection view). Use a second window of the **same browser profile** for the projector. The view follows input and AI status without editing the paper or requesting another model call. Human activity appears on the left; the AI reading appears in a contrasting purple panel on the right.
+
+Use Full screen, A+/A− and Hide controls. Source labels remain visible. Pinning an earlier result also shows its recorded source snapshot; a saved response is never labelled as a new live call. Lost connections and results from earlier arrangements are marked explicitly. Historical drawings remain available in the studio; the projection does not replace them with newer strokes.
+
+See the [live demonstration and two-minute video runbook](docs/Final-Demo-Runbook.md). The plan requires the team's actual sculptures and calibrated wiring before a physical integration claim. Current presets remain synthetic, provisional examples.
+
 ## Study workflow
 
 Create a separate Study record in **Study & details**. AI is blocked during S1-S5; S6 performs paper analysis, and S7 runs an independent question-only chatbot. The initial writing, folding and waiting period are not replaced by a scenario video. Export records to retain the question, notes, event history, model metadata and interpretations.

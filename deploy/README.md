@@ -25,3 +25,13 @@ docker compose up --build -d
 Compose stores records in a named volume. Put an HTTPS reverse proxy or tunnel in front of `http://127.0.0.1:3017`. If testing shared mode over local HTTP only, set `DEMO_SECURE_COOKIES=false`; restore true before sharing an HTTPS URL. Do not publish an unprotected local-mode service.
 
 For a temporary demo on an existing server with a configured Claude Code login, Node.js can run directly under a user service. An HTTPS tunnel can forward to its localhost port. Temporary tunnel URLs may change after restart; use your own domain and named tunnel/reverse proxy for a stable URL.
+
+## Update an existing demonstration
+
+Export important records and back up the data volume/directory before an update. Keep its existing `.env`, session secret and data location; changing the session secret invalidates returning visitors' cookies. Deploy source files only. Never copy test records, local photos, tokens or `.private` into a release.
+
+Run `npm ci` and `npm test` in a separate checkout before switching the active service. For Docker, rebuild the image from the current source (`docker compose up --build -d`); an older image will not gain the newer input, photo-review or projection features automatically. Do not remove the named data volume. Restart only the app when the tunnel's configuration has not changed, to avoid replacing a temporary URL.
+
+After rollout, check the HTTPS studio, `/?final=1`, `/inputs.html`, `/photo.html` and `/project.html`. Open projection from a paper in the same browser profile and confirm that another browser cannot access that paper. The photo workflow requires an unlocked 4×3 demo record and complete per-cell review. Photo transcription consumes the shared model quota; merely opening projection does not call AI. Use synthetic presets for a software smoke test and retain their source labels.
+
+The container can be smoke-tested without credentials: the simulator should work and `/api/status` should report the missing provider clearly. This verifies packaging only, not successful AI generation. Test actual AI separately using the deployment's chosen provider. USB serial permission, calibration and physical sculptures still need on-device validation.
